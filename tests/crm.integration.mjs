@@ -242,10 +242,17 @@ test('CRM, persistência e navegação',async t=>{
   assert.equal((await call('leads/'+lead.id+'/files/'+file.id)).base64,base64);
   const conversation=await call('conversations','POST',{name:'Conversa da feira'},201),linked=await call('conversations/'+conversation.id+'/lead','POST',{},201);
   assert.equal((await call('conversations/'+conversation.id+'/lead','POST',{})).id,linked.id);
-  await call('pipelines','POST',{name:'B2B',stages:['Contato','Proposta']},201);const pipe=(await call('pipelines')).items[0];
+  async function createUnit(cookie,name,kind){const response=await req('business-units','POST',{id:randomUUID(),name,kind},cookie);const data=await response.json();assert.equal(response.status,201,JSON.stringify(data));return data;}
+  const unit=await createUnit(ca,'Equipe comercial','commercial'),secondUnit=await createUnit(ca,'Equipe leste','branch');
+  const otherUnit=await createUnit(cb,'Outra empresa','branch');
+  const {id:pipeId}=await call('pipelines','POST',{name:'B2B',unit_id:unit.id,stages:['Contato','Proposta']},201);
+  const pipe=(await call('pipelines')).items.find(item=>item.id===pipeId);
+  assert.equal(pipe.unit_id,unit.id);
+  await call('pipelines/'+pipe.id,'PATCH',{name:'B2B',unit_id:otherUnit.id,stages:pipe.stages},404);
   const deal=await call('deals','POST',{name:'Contrato anual',pipeline_id:pipe.id,stage_id:pipe.stages[0].id,amount_cents:125000,probability:40,lead_id:lead.id,close_on:'2028-02-29'},201);
   await call('deals/'+deal.id,'PATCH',{stage_id:pipe.stages[1].id});assert.equal((await call('deals/'+deal.id+'/history')).items[0].changes.stage_id.to,pipe.stages[1].id);
   await call('pipelines/'+pipe.id,'PATCH',{name:'Vendas',stages:[...pipe.stages].reverse()});
+  assert.equal((await call('pipelines')).items.find(item=>item.id===pipe.id).unit_id,unit.id,'A edição de etapas conserva a unidade quando não é alterada.');
   const activity=await call('activities','POST',{title:'Reunião',kind:'meeting',lead_id:lead.id},201);await call('activities/'+activity.id,'PATCH',{done_at:new Date().toISOString()});
   assert.ok((await call('leads/'+lead.id)).last_contact_at);await call('leads/'+lead.id,'DELETE',undefined,409);
   browser=await chromium.launch({executablePath:process.env.CHROME_BIN??'/usr/bin/google-chrome',args:['--no-sandbox']});const ctx=await browser.newContext();await ctx.addCookies([{name:'vant_session',value:ca.slice(13),url:origin}]);
@@ -277,6 +284,13 @@ test('CRM, persistência e navegação',async t=>{
   assert.equal(await page.locator('#context').textContent(),'Comercial');
   await dialog.getByRole('button',{name:'Fechar'}).click();
   await page.getByRole('button',{name:'Funil de vendas',exact:true}).click();
+  await page.getByRole('button',{name:'Editar funil',exact:true}).click();
+  const pipelineDialog=page.getByRole('dialog');
+  assert.equal(await pipelineDialog.getByLabel('Unidade responsável').inputValue(),unit.id);
+  await pipelineDialog.getByLabel('Unidade responsável').selectOption(secondUnit.id);
+  await pipelineDialog.getByRole('button',{name:'Salvar',exact:true}).click();
+  await page.getByRole('button',{name:'Editar funil',exact:true}).waitFor();
+  assert.equal((await call('pipelines')).items.find(item=>item.id===pipe.id).unit_id,secondUnit.id);
   const updated=page.waitForResponse(r=>r.url().endsWith('/deals/'+deal.id)&&r.request().method()==='PATCH');await page.getByLabel('Mover Contrato anual').selectOption(pipe.stages[0].id);assert.equal((await updated).status(),200);await page.locator('.lane').filter({has:page.getByRole('heading',{name:'Contato',exact:true})}).getByRole('button',{name:'Contrato anual'}).waitFor();
   await page.getByRole('button',{name:'Oportunidades',exact:true}).click();try {await page.getByRole('columnheader',{name:'Probabilidade'}).waitFor({timeout:12000});} catch(error) {throw Error('Tabela do CRM: '+(await page.locator('#pageTitle').innerText())+' / '+(await page.locator('#status').innerText())+' / '+(await page.locator('#content').innerText()).slice(0,400),{cause:error});}
   await page.getByRole('button',{name:'Contrato anual',exact:true}).click();
