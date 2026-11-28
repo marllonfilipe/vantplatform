@@ -284,3 +284,6 @@ Missão 12 · gestão das próprias sessões implementada com API, perfil e audi
 Missão 12 · cadastro das três categorias de unidades por empresa, edição com revisão e auditoria implementados. A atribuição de equipes e os filtros de acesso por unidade continuam parciais ou por iniciar. [Código e critérios](missoes/12-governanca.md#cadastro-de-unidades).
 
 Missão 12 · equipes vinculadas por unidade com chave estrangeira composta, mudança auditada e disputa de vínculo testada pela suíte de integração. A estrutura não concede acesso a dados comerciais de outra equipe ou empresa. [Roteiro](missoes/12-governanca.md#equipes-por-unidade).
+
+
+Missão 12 · funis associados a unidades implementados na migration 067, API do CRM e editor do funil. A associação é opcional: os funis antigos permanecem compartilhados com a empresa. A chave estrangeira composta rejeita unidade de outra empresa. O cenário de integração cobre criação, tentativa entre empresas, preservação da unidade ao editar etapas e seleção no navegador. O escopo do CRM ainda não limita oportunidades por unidade; esta subetapa continua parcial até a regra de acesso dos membros ser definida e testada. [Detalhes](missoes/12-governanca.md#funis-por-unidade).

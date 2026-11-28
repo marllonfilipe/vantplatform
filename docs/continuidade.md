@@ -313,3 +313,8 @@ O cadastro da própria empresa entrou em implementação na migration 065 e nos 
 ### Missão 12 · equipes por unidade
 
 A migration 066 vincula equipe e unidade da mesma empresa e mantém sem unidade os cadastros anteriores. A API evita apropriação concorrente, e a interface cobre vínculo e desvínculo. Foram acrescentados testes de concorrência, segregação, auditoria e interface em `tests/units.integration.mjs`. A gestão de sessões do commit `1a5f258529d9db54d3973cc485b15462068ec687` passou na [Fundação](https://github.com/marllonfilipe/vantplatform/actions/runs/46137018807) e na [Inteligência](https://github.com/marllonfilipe/vantplatform/actions/runs/46137018778). A próxima lacuna multiunidade é registrar quais pipelines são exclusivos ou compartilhados e aplicar a visibilidade correspondente nas operações do CRM. A conclusão das missões 11 e 12 continua pendente.
+
+
+### Missão 12 · associação de funis
+
+A migration 067 associa um funil à unidade da mesma empresa ou o deixa compartilhado (`unit_id` nulo). A API do CRM valida a unidade no tenant atual, retorna o vínculo e preserva a associação em edições que não alteram esse campo. O editor de funis permite escolher ou remover a unidade. O teste da Missão 04 agora verifica associação, tentativa de vínculo a unidade de outra empresa, preservação ao editar etapas e alteração pelo navegador. A próxima etapa é formalizar o escopo de acesso dos membros por unidade e aplicá-lo às consultas/alterações do CRM; ainda não há isolamento operacional por unidade, portanto a Missão 12 permanece parcial. Base desta etapa: `cf7bba92a7b6e0c062a51614c5a1827c7cef45f1`. PR para execução de CI: https://github.com/marllonfilipe/vantplatform/pulls.

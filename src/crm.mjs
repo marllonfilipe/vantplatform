@@ -138,26 +138,35 @@ async function list(ctx,kind){
 }
 async function pipeline(ctx,id){
  const {method,db,body,tenant,member}=ctx;
- if(method==='GET')return [200,{items:(await db.query(`SELECT p.id,p.name,coalesce(jsonb_agg(jsonb_build_object('id',s.id,'name',s.name) ORDER BY s.position) FILTER (WHERE s.id IS NOT NULL),'[]') AS stages FROM vant.pipelines p LEFT JOIN vant.stages s ON s.pipeline_id=p.id GROUP BY p.id,p.name ORDER BY p.name`)).rows}];
+ if(method==='GET')return [200,{items:(await db.query(`SELECT p.id,p.name,p.unit_id,coalesce(jsonb_agg(jsonb_build_object('id',s.id,'name',s.name) ORDER BY s.position) FILTER (WHERE s.id IS NOT NULL),'[]') AS stages FROM vant.pipelines p LEFT JOIN vant.stages s ON s.pipeline_id=p.id GROUP BY p.id,p.name,p.unit_id ORDER BY p.name`)).rows}];
  if(!mayManageTeams(member.role))reject(403,'permission','Apenas gestores configuram o funil.');
  if(method!==(id?'PATCH':'POST'))reject(405,'method','Método inválido.');
  const name=textField(body.name,120);
  if(!Array.isArray(body.stages)||!body.stages.length||body.stages.length>30)invalid('stages');
  const stages=body.stages.map(s=>({id:s?.id??null,name:textField(s?.name??s,100)}));
  if(new Set(stages.map(s=>s.name.toLowerCase())).size!==stages.length)invalid('stages');
+ let unitId=Object.hasOwn(body,'unit_id')?(body.unit_id===null?null:value('unit_id',body.unit_id)):null;
+ let existing;
  if(id){
-  await record(db,'pipelines',id,true);
+  existing=await record(db,'pipelines',id,true);
+  if(!Object.hasOwn(body,'unit_id'))unitId=existing.unit_id??null;
+ }
+ if(unitId){
+  const unit=await db.query('SELECT 1 FROM vant.business_units WHERE tenant_id=$1 AND id=$2',[tenant,unitId]);
+  if(!unit.rowCount)reject(404,'unit','Unidade não encontrada nesta empresa.');
+ }
+ if(id){
   const old=(await db.query('SELECT id FROM vant.stages WHERE pipeline_id=$1',[id])).rows;
   const kept=stages.filter(s=>s.id);if(kept.length!==old.length||old.some(s=>!kept.some(v=>s.id===v.id)))invalid('etapas existentes');
-  await db.query('UPDATE vant.pipelines SET name=$1 WHERE id=$2',[name,id]);await db.query('UPDATE vant.stages SET position=-position-1 WHERE pipeline_id=$1',[id]);
+  await db.query('UPDATE vant.pipelines SET name=$1,unit_id=$2 WHERE id=$3',[name,unitId,id]);await db.query('UPDATE vant.stages SET position=-position-1 WHERE pipeline_id=$1',[id]);
  }else{
-  if(stages.some(s=>s.id))invalid('stages');id=(await db.query('INSERT INTO vant.pipelines(tenant_id,name) VALUES($1,$2) RETURNING id',[tenant,name])).rows[0].id;
+  if(stages.some(s=>s.id))invalid('stages');id=(await db.query('INSERT INTO vant.pipelines(tenant_id,name,unit_id) VALUES($1,$2,$3) RETURNING id',[tenant,name,unitId])).rows[0].id;
  }
  for(const [i,s] of stages.entries()){
   if(s.id)await db.query('UPDATE vant.stages SET name=$1,position=$2 WHERE id=$3 AND pipeline_id=$4',[s.name,i,s.id,id]);
   else await db.query('INSERT INTO vant.stages(tenant_id,pipeline_id,name,position) VALUES($1,$2,$3,$4)',[tenant,id,s.name,i]);
  }
- await log(ctx,'pipelines',id,method==='POST'?'created':'updated',{name,stages});return [method==='POST'?201:200,{id}];
+ await log(ctx,'pipelines',id,method==='POST'?'created':'updated',{name,unit_id:unitId,stages});return [method==='POST'?201:200,{id}];
 }
 export async function crmRoutes(ctx){
  const {db,tenant,member,method,body,url}=ctx;if(!url.pathname.startsWith('/api/v1/crm/'))return;

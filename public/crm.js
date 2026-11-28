@@ -196,12 +196,14 @@ export function createCrm({api,node,button,pair,panel,empty,modal,money,date,vie
   for(const h of hist){const details=node('details'),sum=node('summary',date(h.created_at)+' · '+h.actor+' · '+({created:'Cadastro',updated:'Alteração',linked:'Vínculo',attached:'Anexo',activity_recorded:'Comentário do fluxo'}[h.action]??h.action));details.append(sum);for(const [k,v] of Object.entries(h.changes))details.append(pair((h.action==='activity_recorded'?{title:'Comentário',activity_id:'Atividade',flow_id:'Fluxo',job_id:'Execução',step:'Etapa'}[k]:null)??labels[k]??k,typeof v==='object'&&v!==null&&'to'in v?String(v.from??'—')+' → '+String(v.to??'—'):String(v)));parts.push(details);}
   modal(row.name??row.title,...parts);
  }
- function pipeline(p={}){
+ async function pipeline(p={}){
   const f=node('form',undefined,'stack'),name=field(f,'Nome do funil',node('input')),stages=node('div');f.append(stages);name.value=p.name??'';name.required=true;
+  const units=await all('/business-units'),unit=node('select');unit.add(new Option('Compartilhado com a empresa',''));for(const u of units)unit.add(new Option(u.name,u.id));if(p.unit_id)unit.value=p.unit_id;
+  field(f,'Unidade responsável',unit);
   function add(s={}){const div=node('div',undefined,'row'),input=node('input');input.required=true;input.setAttribute('aria-label','Nome da etapa');input.value=s.name??'';input.dataset.id=s.id??'';
    div.append(input,button('Subir',()=>{if(div.previousElementSibling)stages.insertBefore(div,div.previousElementSibling);}),button('Descer',()=>{if(div.nextElementSibling)stages.insertBefore(div.nextElementSibling,div);}));if(!s.id)div.append(button('Remover',()=>div.remove()));stages.append(div);}
   (p.stages??[{}]).forEach(add);f.append(button('Adicionar etapa',()=>add()));
-  submit(f,()=>api(path('pipelines',p.id),p.id?'PATCH':'POST',{name:name.value,stages:[...stages.querySelectorAll('input')].map(n=>({name:n.value,id:n.dataset.id||null}))}));modal(p.id?'Editar funil':'Criar funil',f);
+  submit(f,()=>api(path('pipelines',p.id),p.id?'PATCH':'POST',{name:name.value,unit_id:unit.value||null,stages:[...stages.querySelectorAll('input')].map(n=>({name:n.value,id:n.dataset.id||null}))}));modal(p.id?'Editar funil':'Criar funil',f);
  }
  async function board(){
   const pipes=await choices('pipelines'),bar=node('div',undefined,'toolbar'),board=node('div',undefined,'board');if(manager())bar.append(button('Criar funil',()=>pipeline()));
