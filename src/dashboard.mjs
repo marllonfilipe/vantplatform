@@ -60,7 +60,7 @@ export async function dashboardRoutes({db,member,url,method}) {
    FROM generate_series((now() AT TIME ZONE 'America/Sao_Paulo')::date-($1::int-1),(now() AT TIME ZONE 'America/Sao_Paulo')::date,interval '1 day') day
    LEFT JOIN d ON (d.created_at AT TIME ZONE 'America/Sao_Paulo')::date=day::date GROUP BY day ORDER BY day`);
  const stages=await q(`SELECT p.name AS pipeline,s.name AS label,count(d.id)::int AS count FROM vant.stages s
-   JOIN vant.pipelines p ON p.id=s.pipeline_id LEFT JOIN d ON d.stage_id=s.id AND d.status='open' WHERE ($4::uuid IS NULL OR p.unit_id=$4 OR p.unit_id IS NULL) GROUP BY p.id,p.name,s.id,s.position,s.name ORDER BY p.name,s.position`);
+   JOIN vant.pipelines p ON p.id=s.pipeline_id LEFT JOIN d ON d.stage_id=s.id AND d.status='open' WHERE ($4::uuid IS NULL OR p.unit_id=$4 OR (p.unit_id IS NULL AND EXISTS (SELECT 1 FROM d scoped WHERE scoped.pipeline_id=p.id))) GROUP BY p.id,p.name,s.id,s.position,s.name ORDER BY p.name,s.position`);
  const sources=await q('SELECT source AS label,count(*)::int AS count FROM l,bounds WHERE created_at>=since GROUP BY source ORDER BY count DESC,source LIMIT 8');
  const performance=await q(`SELECT m.name AS label,count(d.id)::int AS count FROM owners o JOIN vant.members m ON m.id=o.id
    LEFT JOIN d ON d.owner_id=o.id AND d.status='won' AND d.closed_at>=(SELECT since FROM bounds) GROUP BY m.id,m.name,m.active
