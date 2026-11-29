@@ -287,3 +287,6 @@ Missão 12 · equipes vinculadas por unidade com chave estrangeira composta, mud
 
 
 Missão 12 · funis associados a unidades implementados na migration 067, API do CRM e editor do funil. A associação é opcional: os funis antigos permanecem compartilhados com a empresa. A chave estrangeira composta rejeita unidade de outra empresa. O cenário de integração cobre criação, tentativa entre empresas, preservação da unidade ao editar etapas e seleção no navegador. O escopo do CRM ainda não limita oportunidades por unidade; esta subetapa continua parcial até a regra de acesso dos membros ser definida e testada. [Detalhes](missoes/12-governanca.md#funis-por-unidade).
+
+
+Missão 12 · filtro de unidade nos indicadores publicado após testes de integração e navegador. O endpoint de opções é restrito a perfis de gestão; leads e atividades concluídas/pendentes são agregados via equipe e oportunidades por funil (ou equipe nos funis compartilhados). A visão sem filtro permanece consolidada. Recomendações sem associação verificável e registros sem unidade são omitidos da visão filtrada. A visibilidade de registros no CRM ainda não está restrita por unidade; a missão segue parcial. [Detalhes e limitações](missoes/12-governanca.md#indicadores-por-unidade).
