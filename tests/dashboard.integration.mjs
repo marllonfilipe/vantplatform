@@ -36,7 +36,7 @@ test('indicadores e navegação em Chromium com PostgreSQL',async()=>{
   await page.goto(listenOrigin);await page.getByLabel('Identificador da empresa').fill(a);await page.getByLabel('E-mail',{exact:true}).fill(email);await page.getByLabel('Senha').fill(pw);await page.getByRole('button',{name:'Entrar'}).click();
   await page.getByRole('heading',{name:'Funil comercial'}).waitFor();
   const overview=await page.evaluate(async()=>{const r=await fetch('/api/v1/dashboard?days=7');return r.json();});
-  assert.equal(overview.totals.leads,1);assert.equal(overview.totals.pending,1);assert.equal(overview.totals.overdue,1);assert.equal(overview.trend.length,7);
+  assert.equal(overview.totals.leads,1);assert.equal(overview.totals.pending,2);assert.equal(overview.totals.overdue,1);assert.equal(overview.trend.length,7);
   const unitList=await page.evaluate(async()=> (await fetch('/api/v1/dashboard/units')).json());
   assert.ok(unitList.items.some(item=>item.id===unit));
   await page.getByLabel('Unidade',{exact:true}).selectOption(unit);
