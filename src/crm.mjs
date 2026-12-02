@@ -126,8 +126,29 @@ export function createCrmActivity(ctx,task){return save(ctx,'activities',task);}
 async function list(ctx,kind){
  const {db,url}=ctx,fields=entities[kind].fields.split(' '),where=[],params=[];
  const add=(clause,v)=>{params.push(v);where.push(clause.replace('?', '$'+params.length));};
+ const addMany=(clause,values)=>{for(const v of values){params.push(v);clause=clause.replace('?','$'+params.length);}where.push(clause);};
  for(const k of ['source','segment','owner_id','team_id','account_id','lead_id','contact_id','pipeline_id','stage_id','status','kind']){
   const v=url.searchParams.get(k);if(v&&fields.includes(k))add(k+'=?',value(k,v));
+ }
+ const unitId=url.searchParams.get('unit');
+ if(unitId){
+  if(!isUuid(unitId))invalid('unit');
+  if(!['leads','deals','activities'].includes(kind))reject(400,'unit','Este módulo não possui associação de unidade.');
+  const access=await db.query(`SELECT 1 FROM vant.business_units bu
+    WHERE bu.tenant_id=$1 AND bu.id=$2 AND ($3::boolean OR EXISTS (
+      SELECT 1 FROM vant.teams t JOIN vant.team_members tm ON tm.tenant_id=t.tenant_id AND tm.team_id=t.id
+      WHERE t.tenant_id=bu.tenant_id AND t.unit_id=bu.id AND tm.member_id=$4))`,
+    [ctx.tenant,unitId,mayManageTeams(ctx.member.role),ctx.member.id]);
+  if(!access.rowCount)reject(403,'unit','A unidade não está disponível para este usuário.');
+  const scope=kind==='leads'
+   ? 'team_id IN (SELECT id FROM vant.teams WHERE tenant_id=? AND unit_id=?)'
+   : kind==='deals'
+    ? '(pipeline_id IN (SELECT id FROM vant.pipelines WHERE tenant_id=? AND unit_id=?) OR (pipeline_id IN (SELECT id FROM vant.pipelines WHERE tenant_id=? AND unit_id IS NULL) AND team_id IN (SELECT id FROM vant.teams WHERE tenant_id=? AND unit_id=?)))'
+    : '((lead_id IS NOT NULL AND lead_id IN (SELECT id FROM vant.leads WHERE tenant_id=? AND team_id IN (SELECT id FROM vant.teams WHERE tenant_id=? AND unit_id=?))) OR (deal_id IS NOT NULL AND deal_id IN (SELECT id FROM vant.deals WHERE tenant_id=? AND (pipeline_id IN (SELECT id FROM vant.pipelines WHERE tenant_id=? AND unit_id=?) OR (pipeline_id IN (SELECT id FROM vant.pipelines WHERE tenant_id=? AND unit_id IS NULL) AND team_id IN (SELECT id FROM vant.teams WHERE tenant_id=? AND unit_id=?))))))';
+  const values=kind==='leads'?[ctx.tenant,unitId]
+   :kind==='deals'?[ctx.tenant,unitId,ctx.tenant,ctx.tenant,unitId]
+   :[ctx.tenant,ctx.tenant,unitId,ctx.tenant,ctx.tenant,unitId,ctx.tenant,ctx.tenant,unitId];
+  addMany(scope,values);
  }
  const search=url.searchParams.get('q');if(search)add('strpos(lower('+(kind==='activities'?'title':'name')+'),lower(?))>0',textField(search,120));
  if(kind==='leads'&&url.searchParams.get('tag'))add('?=ANY(tags)',textField(url.searchParams.get('tag'),60));
