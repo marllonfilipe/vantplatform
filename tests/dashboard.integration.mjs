@@ -26,7 +26,7 @@ test('indicadores e navegação em Chromium com PostgreSQL',async()=>{
   await admin.query("INSERT INTO vant.pipelines(tenant_id,id,name,unit_id) VALUES($1,$2,'Funil da unidade',$3)",[a,pipeline,unit]);
   await admin.query("INSERT INTO vant.stages(tenant_id,id,pipeline_id,name,position) VALUES($1,$2,$3,'Qualificado',0)",[a,stage,pipeline]);
   await admin.query("INSERT INTO vant.deals(tenant_id,name,pipeline_id,stage_id,owner_id,team_id,amount_cents,probability) VALUES($1,'Oportunidade da unidade',$2,$3,$4,$5,45600,50)",[a,pipeline,stage,owner,team]);
-  await admin.query("INSERT INTO vant.activities(tenant_id,title,kind,owner_id,lead_id,due_at) VALUES($1,'Contato unidade','call',$2,(SELECT id FROM vant.leads WHERE tenant_id=$1 AND name='Conta Alfa'),now())",[a,owner]);
+  await admin.query("INSERT INTO vant.activities(tenant_id,title,kind,owner_id,lead_id,due_at) VALUES($1,'Contato unidade','call',$2,(SELECT id FROM vant.leads WHERE tenant_id=$1 AND name='Conta Alfa'),now()+interval '1 day')",[a,owner]);
   await admin.query("INSERT INTO vant.activities(tenant_id,title,kind,owner_id,due_at) VALUES($1,'Ligar para a conta','call',$2,now()-interval '1 day')",[a,owner]);
   const listenOrigin=process.env.DASH_TEST_ORIGIN??'http://127.0.0.1:3189';
   server=createApp({pool,origin:listenOrigin,environment:'test',featureRoutes:dashboardRoutes,servePage});
