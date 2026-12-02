@@ -318,3 +318,8 @@ A migration 066 vincula equipe e unidade da mesma empresa e mantém sem unidade 
 ### Missão 12 · associação de funis
 
 A migration 067 associa um funil à unidade da mesma empresa ou o deixa compartilhado (`unit_id` nulo). A API do CRM valida a unidade no tenant atual, retorna o vínculo e preserva a associação em edições que não alteram esse campo. O editor de funis permite escolher ou remover a unidade. O teste da Missão 04 agora verifica associação, tentativa de vínculo a unidade de outra empresa, preservação ao editar etapas e alteração pelo navegador. A próxima etapa é formalizar o escopo de acesso dos membros por unidade e aplicá-lo às consultas/alterações do CRM; ainda não há isolamento operacional por unidade, portanto a Missão 12 permanece parcial. Base desta etapa: `cf7bba92a7b6e0c062a51614c5a1827c7cef45f1`. PR para execução de CI: https://github.com/marllonfilipe/vantplatform/pulls.
+
+
+### Missão 12 · indicadores por unidade
+
+Integrei filtro de unidade ao dashboard. As opções só são entregues a owner/manager; os filtros de unidade organizam leads e atividades pelas equipes e oportunidades pelo pipeline (ou equipe quando o pipeline é compartilhado). Recomendações e registros sem vínculo classificável ficam fora da visão filtrada. O teste `tests/dashboard.integration.mjs` agora confere dados reais do tenant, funil e equipe da unidade no PostgreSQL e no Chromium. A visão consolidada continua sem filtro. Próxima etapa: aplicar autorização por unidade/equipe às rotas de leitura e gravação do CRM com compatibilidade explícita para registros legados. Missão 12 ainda parcial.

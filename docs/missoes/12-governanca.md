@@ -25,3 +25,9 @@ O recurso `GET /api/v1/business-units/{unidade}/teams` lista, com paginação, a
 Em **Comercial → Funil de vendas**, gestores podem definir uma unidade responsável por cada funil ou manter a opção **Compartilhado com a empresa**. A migration 067 adiciona o vínculo opcional em `vant.pipelines`; a chave estrangeira composta impede associar um funil a uma unidade de outra empresa. A consulta da API de funis retorna `unit_id`, e a edição de etapas conserva o vínculo quando a unidade não é alterada. A seleção pode ser limpa para tornar o funil compartilhado novamente.
 
 Esta etapa organiza funis e os identifica por unidade. As consultas e permissões de oportunidades ainda usam o escopo empresarial existente; a associação não restringe automaticamente a visibilidade das oportunidades. A próxima parte precisa definir e testar o acesso de membros às unidades antes de aplicar filtros de leitura e escrita, incluindo usuários sem equipe vinculada e dados legados.
+
+## Indicadores por unidade
+
+Gestores visualizam o filtro **Unidade** na Visão geral, Meu desempenho, Próximas tarefas e Atividades recentes. A API `GET /api/v1/dashboard/units` oferece as unidades da empresa somente a perfis de gestão. Os dados do dashboard aceitam `unit=<UUID>`: leads e tarefas são associados à unidade por equipes; oportunidades são associadas pelo funil e, quando o funil é compartilhado, pela equipe. A visão consolidada continua disponível sem o filtro.
+
+Resultados de recomendações não aparecem na visão por unidade enquanto sua origem não carregar uma referência verificável de unidade. Leads, oportunidades ou atividades sem uma associação classificável também não entram nos indicadores filtrados. Esta implementação organiza os indicadores; não substitui as regras de acesso do CRM e não restringe diretamente a consulta de registros por unidade. Próxima etapa: definir e validar autorização de membros por equipe/unidade antes de habilitar isolamento operacional.

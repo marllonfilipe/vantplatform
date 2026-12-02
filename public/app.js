@@ -31,6 +31,8 @@ async function boot(){
   el('login').hidden=true;el('shell').hidden=false;el('tenantName').textContent=who.tenant_name;
   el('team').replaceChildren(new Option('Todas as equipes',''));let cursor='';
   do{const page=await api('/teams?limit=100'+(cursor?'&cursor='+encodeURIComponent(cursor):''));for(const t of page.items)el('team').add(new Option(t.name,t.id));cursor=page.nextCursor;}while(cursor);
+  el('unit').replaceChildren(new Option('Todas as unidades',''));el('unit').hidden=!['owner','manager'].includes(who.role);
+  if(!el('unit').hidden){const units=await api('/dashboard/units');for(const unit of units.items)el('unit').add(new Option(unit.name,unit.id));}
   await view('Visão geral');
 }
 el('loginForm').onsubmit=async e=>{e.preventDefault();const form=e.target;el('loginError').textContent='Entrando…';try{await api('/auth/login','POST',Object.fromEntries(new FormData(form)));form.elements.password.value='';el('loginError').textContent='';await boot();}catch(error){el('loginError').textContent=error.message;}};
@@ -63,7 +65,7 @@ async function view(name){
  try{
   let content=[];
   if(filterable){
-   const params=new URLSearchParams({days:el('period').value,team:el('team').value,mine:name==='Meu desempenho'?'1':'0'});
+   const params=new URLSearchParams({days:el('period').value,team:el('team').value,unit:el('unit').value,mine:name==='Meu desempenho'?'1':'0'});
    const d=await api('/dashboard?'+params);if(seq!==generation)return;data=d;
    if(name==='Próximas tarefas')content=[panel('Pendências',...taskRows(d.next))];
    else if(name==='Atividades recentes')content=[panel('Histórico do período',...taskRows(d.recent,true))];
@@ -80,7 +82,7 @@ async function view(name){
  }catch(error){if(seq===generation){status.textContent=error.message;main.replaceChildren(button('Tentar novamente',()=>view(name)));}}
 }
 function teamForm(){const f=node('form',undefined,'stack'),label=node('label','Nome da equipe'),input=node('input');input.required=true;input.maxLength=100;label.append(input);const note=node('p');f.append(label,node('button','Salvar','primary'),note);f.onsubmit=async e=>{e.preventDefault();try{const t=await api('/teams','POST',{name:input.value});el('team').add(new Option(t.name,t.id));el('dialog').close();await view('Equipe');}catch(err){note.textContent=err.message;}};modal('Nova equipe',f);}
-el('period').onchange=el('team').onchange=()=>view(current);
+el('period').onchange=el('team').onchange=el('unit').onchange=()=>view(current);
 async function showSessions(){
  const user=who;
  const result=await api('/auth/sessions');
