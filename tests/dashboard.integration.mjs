@@ -48,9 +48,9 @@ test('indicadores e navegação em Chromium com PostgreSQL',async()=>{
   assert.equal(unitScoped.recent[0].title,'Contato unidade');
   const former=randomUUID();
   await admin.query("INSERT INTO vant.members(tenant_id,id,email,name,role,password_hash,active) SELECT tenant_id,$2,'former@vant.invalid','Vendedor anterior','seller',password_hash,false FROM vant.members WHERE id=$1",[owner,former]);
-  const pipeline=(await admin.query("INSERT INTO vant.pipelines(tenant_id,name) VALUES($1,'Histórico') RETURNING id",[a])).rows[0].id;
-  const stage=(await admin.query("INSERT INTO vant.stages(tenant_id,pipeline_id,name,position) VALUES($1,$2,'Proposta',0) RETURNING id",[a,pipeline])).rows[0].id;
-  await admin.query("INSERT INTO vant.deals(tenant_id,name,pipeline_id,stage_id,owner_id,amount_cents,probability,status,closed_at) VALUES($1,'Venda anterior',$2,$3,$4,32100,100,'won',now())",[a,pipeline,stage,former]);
+  const historicalPipeline=(await admin.query("INSERT INTO vant.pipelines(tenant_id,name) VALUES($1,'Histórico') RETURNING id",[a])).rows[0].id;
+  const historicalStage=(await admin.query("INSERT INTO vant.stages(tenant_id,pipeline_id,name,position) VALUES($1,$2,'Proposta',0) RETURNING id",[a,historicalPipeline])).rows[0].id;
+  await admin.query("INSERT INTO vant.deals(tenant_id,name,pipeline_id,stage_id,owner_id,amount_cents,probability,status,closed_at) VALUES($1,'Venda anterior',$2,$3,$4,32100,100,'won',now())",[a,historicalPipeline,historicalStage,former]);
   const historical=await page.evaluate(async()=> (await fetch('/api/v1/dashboard?days=30')).json());
   assert.equal(historical.totals.won,'32100','A receita permanece após desativar um vendedor');
   assert.equal(historical.performance.find(r=>r.label==='Vendedor anterior')?.count,1);
