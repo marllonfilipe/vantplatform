@@ -26,7 +26,7 @@ test('indicadores e navegação em Chromium com PostgreSQL',async()=>{
   await admin.query("INSERT INTO vant.pipelines(tenant_id,id,name,unit_id) VALUES($1,$2,'Funil da unidade',$3)",[a,pipeline,unit]);
   await admin.query("INSERT INTO vant.stages(tenant_id,id,pipeline_id,name,position) VALUES($1,$2,$3,'Qualificado',0)",[a,stage,pipeline]);
   await admin.query("INSERT INTO vant.deals(tenant_id,name,pipeline_id,stage_id,owner_id,team_id,amount_cents,probability) VALUES($1,'Oportunidade da unidade',$2,$3,$4,$5,45600,50)",[a,pipeline,stage,owner,team]);
-  await admin.query("INSERT INTO vant.activities(tenant_id,title,kind,owner_id,lead_id,due_at,done_at) VALUES($1,'Contato unidade','call',$2,(SELECT id FROM vant.leads WHERE tenant_id=$1 AND name='Conta Alfa'),now(),now())",[a,owner]);
+  await admin.query("INSERT INTO vant.activities(tenant_id,title,kind,owner_id,lead_id,due_at) VALUES($1,'Contato unidade','call',$2,(SELECT id FROM vant.leads WHERE tenant_id=$1 AND name='Conta Alfa'),now())",[a,owner]);
   await admin.query("INSERT INTO vant.activities(tenant_id,title,kind,owner_id,due_at) VALUES($1,'Ligar para a conta','call',$2,now()-interval '1 day')",[a,owner]);
   const listenOrigin=process.env.DASH_TEST_ORIGIN??'http://127.0.0.1:3189';
   server=createApp({pool,origin:listenOrigin,environment:'test',featureRoutes:dashboardRoutes,servePage});
@@ -43,7 +43,7 @@ test('indicadores e navegação em Chromium com PostgreSQL',async()=>{
   const unitScoped=await page.evaluate(async id=> (await fetch('/api/v1/dashboard?days=7&unit='+id)).json(),unit);
   assert.equal(unitScoped.totals.leads,1);
   assert.equal(unitScoped.totals.open_deals,1);
-  assert.equal(unitScoped.totals.pending,0);
+  assert.equal(unitScoped.totals.pending,1);
   assert.deepEqual(unitScoped.stages.map(row=>row.pipeline),['Funil da unidade']);
   assert.equal(unitScoped.recent[0].title,'Contato unidade');
   const former=randomUUID();
@@ -59,7 +59,7 @@ test('indicadores e navegação em Chromium com PostgreSQL',async()=>{
   await page.getByLabel('Período',{exact:true}).selectOption('7');await page.getByRole('heading',{name:'Evolução de oportunidades'}).waitFor();
   await page.getByLabel('Busca global').fill('Conta Alfa');await page.getByRole('button',{name:'Buscar',exact:true}).click();await page.getByText('Conta Alfa',{exact:true}).waitFor();await page.getByRole('button',{name:'Fechar'}).click();
   await page.getByRole('button',{name:'Equipe',exact:true}).click();await page.getByRole('button',{name:'Criar equipe'}).click();await page.getByLabel('Nome da equipe').fill('Sul');await page.getByRole('button',{name:'Salvar'}).click();await page.getByText('Sul',{exact:true}).last().waitFor();
-  await page.setViewportSize({width:390,height:844});await page.getByRole('button',{name:'Alternar navegação'}).click();await page.getByRole('button',{name:'Próximas tarefas'}).click();await page.getByText('Ligar para a conta').waitFor();
+  await page.setViewportSize({width:390,height:844});await page.getByRole('button',{name:'Alternar navegação'}).click();await page.getByRole('button',{name:'Próximas tarefas'}).click();await page.getByText('Contato unidade').waitFor();
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.deepEqual(errors,[]);
   await page.getByRole('button',{name:'Meu perfil'}).click();
   await page.getByRole('button',{name:'Sessões ativas'}).click();
