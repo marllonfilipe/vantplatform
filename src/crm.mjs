@@ -148,7 +148,9 @@ async function list(ctx,kind){
    :kind==='deals'?[tenant,unitId,tenant,tenant,unitId]
    :[tenant,tenant,unitId,tenant,tenant,unitId,tenant,tenant,unitId];
   for(const v of values)params.push(v);
-  let index=0;where.push(scope.replace(/\?/g,()=>'$'+(++index+params.length-values.length)));
+  const base=params.length-values.length;
+   const markers=values.map((_,i)=>'$'+String(base+i+1));
+   let index=0;where.push(scope.replace(/\?/g,()=>markers[index++]));
   }
  if(kind==='leads'&&url.searchParams.get('tag'))add('?=ANY(tags)',textField(url.searchParams.get('tag'),60));
  const cursor=url.searchParams.get('cursor');if(cursor){if(!isUuid(cursor))invalid('cursor');add('id>?',cursor);}
