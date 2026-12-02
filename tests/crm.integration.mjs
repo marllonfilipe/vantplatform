@@ -245,6 +245,15 @@ test('CRM, persistência e navegação',async t=>{
   async function createUnit(cookie,name,kind){const response=await req('business-units','POST',{id:randomUUID(),name,kind},cookie);const data=await response.json();assert.equal(response.status,201,JSON.stringify(data));return data;}
   const unit=await createUnit(ca,'Equipe comercial','commercial'),secondUnit=await createUnit(ca,'Equipe leste','branch');
   const otherUnit=await createUnit(cb,'Outra empresa','branch');
+  const ownerUnits=(await (await req('business-units/accessible','GET',undefined,ca)).json()).items;
+  assert.deepEqual(ownerUnits.map(item=>item.id).sort(),[unit.id,secondUnit.id].sort());
+  const viewerBefore=(await (await req('business-units/accessible','GET',undefined,cv)).json()).items;
+  assert.deepEqual(viewerBefore,[]);
+  const unitTeam=randomUUID();
+  await admin.query("INSERT INTO vant.teams(tenant_id,id,name,unit_id) VALUES($1,$2,'Equipe da unidade',$3)",[a,unitTeam,unit.id]);
+  await admin.query("INSERT INTO vant.team_members(tenant_id,team_id,member_id) VALUES($1,$2,$3)",[a,unitTeam,viewer]);
+  const viewerUnits=(await (await req('business-units/accessible','GET',undefined,cv)).json()).items;
+  assert.deepEqual(viewerUnits.map(item=>item.id),[unit.id]);
   const {id:pipeId}=await call('pipelines','POST',{name:'B2B',unit_id:unit.id,stages:['Contato','Proposta']},201);
   const pipe=(await call('pipelines')).items.find(item=>item.id===pipeId);
   assert.equal(pipe.unit_id,unit.id);

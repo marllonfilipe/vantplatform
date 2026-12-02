@@ -35,6 +35,17 @@ export async function businessUnits(ctx){
   const {url,db,tenant,member,method,body,requestId}=ctx;
   const resource=url.pathname;
   if(resource!==path&&!resource.startsWith(path+'/'))return;
+  if(resource===path+'/accessible'){
+    if(method!=='GET')reject(405,'method','Método indisponível.');
+    const manager=mayManageTeams(member.role);
+    const {rows}=await db.query(`SELECT bu.id,bu.name,bu.kind,bu.revision
+      FROM vant.business_units bu
+      WHERE bu.tenant_id=$1 AND ($2::boolean OR EXISTS (
+        SELECT 1 FROM vant.teams t JOIN vant.team_members tm ON tm.tenant_id=t.tenant_id AND tm.team_id=t.id
+        WHERE t.tenant_id=bu.tenant_id AND t.unit_id=bu.id AND tm.member_id=$3))
+      ORDER BY bu.name,bu.id`,[tenant,manager,member.id]);
+    return [200,{items:rows}];
+  }
   if(!mayManageTeams(member.role))reject(403,'permission','A gestão de unidades exige perfil de gestão.');
   const parts=resource.slice(path.length+1).split('/');
   if(parts[1]==='teams'&&parts.length<=3)return unitTeams(ctx,parts[0],parts[2]);
