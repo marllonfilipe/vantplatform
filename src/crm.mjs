@@ -125,7 +125,208 @@ export function createCrmAccount(ctx,values){return save(ctx,'accounts',values);
 export function createCrmActivity(ctx,task){return save(ctx,'activities',task);}
 async function list(ctx,kind){
  const {db,url}=ctx,fields=entities[kind].fields.split(' '),where=[],params=[];
- const add=(clause,v)=>{params.push(v);where.push(clause.replace('?', '$'+params.length));};
+ const add=(clause,v)=>{params.push(v);where.push(clause.replace('?', '
+ for(const k of ['source','segment','owner_id','team_id','account_id','lead_id','contact_id','pipeline_id','stage_id','status','kind']){
+  const v=url.searchParams.get(k);if(v&&fields.includes(k))add(k+'=?',value(k,v));
+ }
+ const unitId=url.searchParams.get('unit');
+ if(unitId){
+  if(!isUuid(unitId))invalid('unit');
+  if(!['leads','deals','activities'].includes(kind))reject(400,'unit','Este módulo não possui associação de unidade.');
+  const access=await db.query(`SELECT 1 FROM vant.business_units bu
+    WHERE bu.tenant_id=$1 AND bu.id=$2 AND ($3::boolean OR EXISTS (
+      SELECT 1 FROM vant.teams t JOIN vant.team_members tm ON tm.tenant_id=t.tenant_id AND tm.team_id=t.id
+      WHERE t.tenant_id=bu.tenant_id AND t.unit_id=bu.id AND tm.member_id=$4))`,
+    [ctx.tenant,unitId,mayManageTeams(ctx.member.role),ctx.member.id]);
+  if(!access.rowCount)reject(403,'unit','A unidade não está disponível para este usuário.');
+  const scope=kind==='leads'
+   ? 'team_id IN (SELECT id FROM vant.teams WHERE tenant_id=? AND unit_id=?)'
+   : kind==='deals'
+    ? '(pipeline_id IN (SELECT id FROM vant.pipelines WHERE tenant_id=? AND unit_id=?) OR (pipeline_id IN (SELECT id FROM vant.pipelines WHERE tenant_id=? AND unit_id IS NULL) AND team_id IN (SELECT id FROM vant.teams WHERE tenant_id=? AND unit_id=?)))'
+    : '((lead_id IS NOT NULL AND lead_id IN (SELECT id FROM vant.leads WHERE tenant_id=? AND team_id IN (SELECT id FROM vant.teams WHERE tenant_id=? AND unit_id=?))) OR (deal_id IS NOT NULL AND deal_id IN (SELECT id FROM vant.deals WHERE tenant_id=? AND (pipeline_id IN (SELECT id FROM vant.pipelines WHERE tenant_id=? AND unit_id=?) OR (pipeline_id IN (SELECT id FROM vant.pipelines WHERE tenant_id=? AND unit_id IS NULL) AND team_id IN (SELECT id FROM vant.teams WHERE tenant_id=? AND unit_id=?))))))';
+  const values=kind==='leads'?[ctx.tenant,unitId]
+   :kind==='deals'?[ctx.tenant,unitId,ctx.tenant,ctx.tenant,unitId]
+   :[ctx.tenant,ctx.tenant,unitId,ctx.tenant,ctx.tenant,unitId,ctx.tenant,ctx.tenant,unitId];
+  addMany(scope,values);
+ }
+ const search=url.searchParams.get('q');if(search)add('strpos(lower('+(kind==='activities'?'title':'name')+'),lower(?))>0',textField(search,120));
+ if(kind==='leads'&&url.searchParams.get('tag'))add('?=ANY(tags)',textField(url.searchParams.get('tag'),60));
+ const cursor=url.searchParams.get('cursor');if(cursor){if(!isUuid(cursor))invalid('cursor');add('id>?',cursor);}
+ const limit=pagination(url.searchParams);params.push(limit+1);
+ const {rows}=await db.query('SELECT * FROM vant.'+kind+(where.length?' WHERE '+where.join(' AND '):'')+' ORDER BY id LIMIT $'+params.length,params);
+ return {items:rows.slice(0,limit),nextCursor:rows.length>limit?rows[limit-1].id:null};
+}
+async function pipeline(ctx,id){
+ const {method,db,body,tenant,member}=ctx;
+ if(method==='GET')return [200,{items:(await db.query(`SELECT p.id,p.name,p.unit_id,coalesce(jsonb_agg(jsonb_build_object('id',s.id,'name',s.name) ORDER BY s.position) FILTER (WHERE s.id IS NOT NULL),'[]') AS stages FROM vant.pipelines p LEFT JOIN vant.stages s ON s.pipeline_id=p.id GROUP BY p.id,p.name,p.unit_id ORDER BY p.name`)).rows}];
+ if(!mayManageTeams(member.role))reject(403,'permission','Apenas gestores configuram o funil.');
+ if(method!==(id?'PATCH':'POST'))reject(405,'method','Método inválido.');
+ const name=textField(body.name,120);
+ if(!Array.isArray(body.stages)||!body.stages.length||body.stages.length>30)invalid('stages');
+ const stages=body.stages.map(s=>({id:s?.id??null,name:textField(s?.name??s,100)}));
+ if(new Set(stages.map(s=>s.name.toLowerCase())).size!==stages.length)invalid('stages');
+ let unitId=Object.hasOwn(body,'unit_id')?(body.unit_id===null?null:value('unit_id',body.unit_id)):null;
+ let existing;
+ if(id){
+  existing=await record(db,'pipelines',id,true);
+  if(!Object.hasOwn(body,'unit_id'))unitId=existing.unit_id??null;
+ }
+ if(unitId){
+  const unit=await db.query('SELECT 1 FROM vant.business_units WHERE tenant_id=$1 AND id=$2',[tenant,unitId]);
+  if(!unit.rowCount)reject(404,'unit','Unidade não encontrada nesta empresa.');
+ }
+ if(id){
+  const old=(await db.query('SELECT id FROM vant.stages WHERE pipeline_id=$1',[id])).rows;
+  const kept=stages.filter(s=>s.id);if(kept.length!==old.length||old.some(s=>!kept.some(v=>s.id===v.id)))invalid('etapas existentes');
+  await db.query('UPDATE vant.pipelines SET name=$1,unit_id=$2 WHERE id=$3',[name,unitId,id]);await db.query('UPDATE vant.stages SET position=-position-1 WHERE pipeline_id=$1',[id]);
+ }else{
+  if(stages.some(s=>s.id))invalid('stages');id=(await db.query('INSERT INTO vant.pipelines(tenant_id,name,unit_id) VALUES($1,$2,$3) RETURNING id',[tenant,name,unitId])).rows[0].id;
+ }
+ for(const [i,s] of stages.entries()){
+  if(s.id)await db.query('UPDATE vant.stages SET name=$1,position=$2 WHERE id=$3 AND pipeline_id=$4',[s.name,i,s.id,id]);
+  else await db.query('INSERT INTO vant.stages(tenant_id,pipeline_id,name,position) VALUES($1,$2,$3,$4)',[tenant,id,s.name,i]);
+ }
+ await log(ctx,'pipelines',id,method==='POST'?'created':'updated',{name,unit_id:unitId,stages});return [method==='POST'?201:200,{id}];
+}
+export async function crmRoutes(ctx){
+ const {db,tenant,member,method,body,url}=ctx;if(!url.pathname.startsWith('/api/v1/crm/'))return;
+ const [kind,id,action,fileId]=url.pathname.slice(12).split('/');
+ if(kind==='members'&&method==='GET')return [200,{items:(await db.query('SELECT id,name FROM vant.members WHERE active ORDER BY name,id')).rows}];
+ if(kind==='pipelines')return pipeline(ctx,id);
+ if(!Object.hasOwn(entities,kind))reject(404,'module','Módulo não encontrado.');
+ if(kind==='leads'&&id==='import'&&method==='POST'){
+  writable(member);
+  return runCsvImport(ctx,'crm',async()=>{
+   const rows=leadCsv(body.csv);
+   for(const row of rows)await save(ctx,kind,row);
+   await audit(db,tenant,member.id,'crm.leads.import',null,ctx.requestId);
+   return [201,{imported:rows.length}];
+  });
+ }
+ if(!id&&method==='GET')return [200,await list(ctx,kind)];
+ if(!id&&method==='POST')return [201,await save(ctx,kind,body)];
+ const row=await record(db,kind,id,method!=='GET');
+ if(!action&&method==='GET')return [200,row];
+ if(!action&&method==='PATCH')return [200,await save(ctx,kind,body,row)];
+ if(!action&&method==='DELETE'&&kind==='leads'){
+  if(!mayManageTeams(member.role))reject(403,'permission','Exclusão exige gestão.');
+  const linked=await db.query('SELECT 1 FROM vant.activities WHERE lead_id=$1 UNION ALL SELECT 1 FROM vant.deals WHERE lead_id=$1 UNION ALL SELECT 1 FROM vant.conversations WHERE lead_id=$1 LIMIT 1',[id]);
+  if(linked.rowCount)reject(409,'linked','Lead com vínculos ativos.');
+  await log(ctx,kind,id,'deleted',{name:row.name});await db.query('DELETE FROM vant.leads WHERE id=$1',[id]);return [204];
+ }
+ if(action==='history'&&method==='GET'){
+  const limit=pagination(url.searchParams),cursor=url.searchParams.get('cursor');if(cursor&&!/^\d{1,18}$/.test(cursor))invalid('cursor');
+  const {rows}=await db.query('SELECT h.id,h.action,h.changes,h.created_at,m.name AS actor FROM vant.crm_history h JOIN vant.members m ON h.actor_id=m.id WHERE h.kind=$1 AND h.record_id=$2 AND ($3::bigint IS NULL OR h.id<$3) ORDER BY h.id DESC LIMIT $4',[kind,id,cursor,limit+1]);
+  return [200,{items:rows.slice(0,limit),nextCursor:rows.length>limit?rows[limit-1].id:null}];
+ }
+ if(kind==='conversations'&&action==='lead'&&method==='POST'){
+  writable(member,row);if(row.lead_id)return [200,await record(db,'leads',row.lead_id)];
+  const lead=await save(ctx,'leads',{name:row.name,phone:row.phone,owner_id:row.owner_id,account_id:row.account_id,contact_id:row.contact_id,source:row.channel==='manual'?'Conversa':'WhatsApp'});
+  await db.query('UPDATE vant.conversations SET lead_id=$1 WHERE id=$2',[lead.id,id]);await log(ctx,kind,id,'linked',{lead_id:lead.id});return [201,lead];
+ }
+ if(kind==='leads'&&action==='files'){
+  if(method==='GET'&&!fileId)return [200,{items:(await db.query('SELECT id,filename FROM vant.lead_files WHERE lead_id=$1 ORDER BY filename,id',[id])).rows}];
+  if(method==='GET'&&isUuid(fileId)){const r=await db.query('SELECT filename,contents FROM vant.lead_files WHERE id=$1 AND lead_id=$2',[fileId,id]);if(!r.rowCount)reject(404,'file','Arquivo não encontrado.');return [200,{filename:r.rows[0].filename,base64:r.rows[0].contents.toString('base64')}];}
+  if(method==='POST'&&!fileId){writable(member,row);const name=textField(body.filename,180);
+   if(typeof body.base64!=='string'||body.base64.length>2796204||!/^[A-Za-z0-9+/]*={0,2}$/.test(body.base64))invalid('arquivo');
+   const bytes=Buffer.from(body.base64,'base64');if(!bytes.length||bytes.length>2097152||bytes.toString('base64')!==body.base64)invalid('arquivo');
+   const r=await db.query('INSERT INTO vant.lead_files(tenant_id,lead_id,filename,contents) VALUES($1,$2,$3,$4) RETURNING id,filename',[tenant,id,name,bytes]);await log(ctx,kind,id,'attached',{filename:name});return [201,r.rows[0]];
+  }
+ }
+ reject(404,'route','Ação não encontrada.');
+}
++params.length));};
+ const addMany=(clause,values)=>{for(const v of values){params.push(v);clause=clause.replace('?','
+ for(const k of ['source','segment','owner_id','team_id','account_id','lead_id','contact_id','pipeline_id','stage_id','status','kind']){
+  const v=url.searchParams.get(k);if(v&&fields.includes(k))add(k+'=?',value(k,v));
+ }
+ const search=url.searchParams.get('q');if(search)add('strpos(lower('+(kind==='activities'?'title':'name')+'),lower(?))>0',textField(search,120));
+ if(kind==='leads'&&url.searchParams.get('tag'))add('?=ANY(tags)',textField(url.searchParams.get('tag'),60));
+ const cursor=url.searchParams.get('cursor');if(cursor){if(!isUuid(cursor))invalid('cursor');add('id>?',cursor);}
+ const limit=pagination(url.searchParams);params.push(limit+1);
+ const {rows}=await db.query('SELECT * FROM vant.'+kind+(where.length?' WHERE '+where.join(' AND '):'')+' ORDER BY id LIMIT $'+params.length,params);
+ return {items:rows.slice(0,limit),nextCursor:rows.length>limit?rows[limit-1].id:null};
+}
+async function pipeline(ctx,id){
+ const {method,db,body,tenant,member}=ctx;
+ if(method==='GET')return [200,{items:(await db.query(`SELECT p.id,p.name,p.unit_id,coalesce(jsonb_agg(jsonb_build_object('id',s.id,'name',s.name) ORDER BY s.position) FILTER (WHERE s.id IS NOT NULL),'[]') AS stages FROM vant.pipelines p LEFT JOIN vant.stages s ON s.pipeline_id=p.id GROUP BY p.id,p.name,p.unit_id ORDER BY p.name`)).rows}];
+ if(!mayManageTeams(member.role))reject(403,'permission','Apenas gestores configuram o funil.');
+ if(method!==(id?'PATCH':'POST'))reject(405,'method','Método inválido.');
+ const name=textField(body.name,120);
+ if(!Array.isArray(body.stages)||!body.stages.length||body.stages.length>30)invalid('stages');
+ const stages=body.stages.map(s=>({id:s?.id??null,name:textField(s?.name??s,100)}));
+ if(new Set(stages.map(s=>s.name.toLowerCase())).size!==stages.length)invalid('stages');
+ let unitId=Object.hasOwn(body,'unit_id')?(body.unit_id===null?null:value('unit_id',body.unit_id)):null;
+ let existing;
+ if(id){
+  existing=await record(db,'pipelines',id,true);
+  if(!Object.hasOwn(body,'unit_id'))unitId=existing.unit_id??null;
+ }
+ if(unitId){
+  const unit=await db.query('SELECT 1 FROM vant.business_units WHERE tenant_id=$1 AND id=$2',[tenant,unitId]);
+  if(!unit.rowCount)reject(404,'unit','Unidade não encontrada nesta empresa.');
+ }
+ if(id){
+  const old=(await db.query('SELECT id FROM vant.stages WHERE pipeline_id=$1',[id])).rows;
+  const kept=stages.filter(s=>s.id);if(kept.length!==old.length||old.some(s=>!kept.some(v=>s.id===v.id)))invalid('etapas existentes');
+  await db.query('UPDATE vant.pipelines SET name=$1,unit_id=$2 WHERE id=$3',[name,unitId,id]);await db.query('UPDATE vant.stages SET position=-position-1 WHERE pipeline_id=$1',[id]);
+ }else{
+  if(stages.some(s=>s.id))invalid('stages');id=(await db.query('INSERT INTO vant.pipelines(tenant_id,name,unit_id) VALUES($1,$2,$3) RETURNING id',[tenant,name,unitId])).rows[0].id;
+ }
+ for(const [i,s] of stages.entries()){
+  if(s.id)await db.query('UPDATE vant.stages SET name=$1,position=$2 WHERE id=$3 AND pipeline_id=$4',[s.name,i,s.id,id]);
+  else await db.query('INSERT INTO vant.stages(tenant_id,pipeline_id,name,position) VALUES($1,$2,$3,$4)',[tenant,id,s.name,i]);
+ }
+ await log(ctx,'pipelines',id,method==='POST'?'created':'updated',{name,unit_id:unitId,stages});return [method==='POST'?201:200,{id}];
+}
+export async function crmRoutes(ctx){
+ const {db,tenant,member,method,body,url}=ctx;if(!url.pathname.startsWith('/api/v1/crm/'))return;
+ const [kind,id,action,fileId]=url.pathname.slice(12).split('/');
+ if(kind==='members'&&method==='GET')return [200,{items:(await db.query('SELECT id,name FROM vant.members WHERE active ORDER BY name,id')).rows}];
+ if(kind==='pipelines')return pipeline(ctx,id);
+ if(!Object.hasOwn(entities,kind))reject(404,'module','Módulo não encontrado.');
+ if(kind==='leads'&&id==='import'&&method==='POST'){
+  writable(member);
+  return runCsvImport(ctx,'crm',async()=>{
+   const rows=leadCsv(body.csv);
+   for(const row of rows)await save(ctx,kind,row);
+   await audit(db,tenant,member.id,'crm.leads.import',null,ctx.requestId);
+   return [201,{imported:rows.length}];
+  });
+ }
+ if(!id&&method==='GET')return [200,await list(ctx,kind)];
+ if(!id&&method==='POST')return [201,await save(ctx,kind,body)];
+ const row=await record(db,kind,id,method!=='GET');
+ if(!action&&method==='GET')return [200,row];
+ if(!action&&method==='PATCH')return [200,await save(ctx,kind,body,row)];
+ if(!action&&method==='DELETE'&&kind==='leads'){
+  if(!mayManageTeams(member.role))reject(403,'permission','Exclusão exige gestão.');
+  const linked=await db.query('SELECT 1 FROM vant.activities WHERE lead_id=$1 UNION ALL SELECT 1 FROM vant.deals WHERE lead_id=$1 UNION ALL SELECT 1 FROM vant.conversations WHERE lead_id=$1 LIMIT 1',[id]);
+  if(linked.rowCount)reject(409,'linked','Lead com vínculos ativos.');
+  await log(ctx,kind,id,'deleted',{name:row.name});await db.query('DELETE FROM vant.leads WHERE id=$1',[id]);return [204];
+ }
+ if(action==='history'&&method==='GET'){
+  const limit=pagination(url.searchParams),cursor=url.searchParams.get('cursor');if(cursor&&!/^\d{1,18}$/.test(cursor))invalid('cursor');
+  const {rows}=await db.query('SELECT h.id,h.action,h.changes,h.created_at,m.name AS actor FROM vant.crm_history h JOIN vant.members m ON h.actor_id=m.id WHERE h.kind=$1 AND h.record_id=$2 AND ($3::bigint IS NULL OR h.id<$3) ORDER BY h.id DESC LIMIT $4',[kind,id,cursor,limit+1]);
+  return [200,{items:rows.slice(0,limit),nextCursor:rows.length>limit?rows[limit-1].id:null}];
+ }
+ if(kind==='conversations'&&action==='lead'&&method==='POST'){
+  writable(member,row);if(row.lead_id)return [200,await record(db,'leads',row.lead_id)];
+  const lead=await save(ctx,'leads',{name:row.name,phone:row.phone,owner_id:row.owner_id,account_id:row.account_id,contact_id:row.contact_id,source:row.channel==='manual'?'Conversa':'WhatsApp'});
+  await db.query('UPDATE vant.conversations SET lead_id=$1 WHERE id=$2',[lead.id,id]);await log(ctx,kind,id,'linked',{lead_id:lead.id});return [201,lead];
+ }
+ if(kind==='leads'&&action==='files'){
+  if(method==='GET'&&!fileId)return [200,{items:(await db.query('SELECT id,filename FROM vant.lead_files WHERE lead_id=$1 ORDER BY filename,id',[id])).rows}];
+  if(method==='GET'&&isUuid(fileId)){const r=await db.query('SELECT filename,contents FROM vant.lead_files WHERE id=$1 AND lead_id=$2',[fileId,id]);if(!r.rowCount)reject(404,'file','Arquivo não encontrado.');return [200,{filename:r.rows[0].filename,base64:r.rows[0].contents.toString('base64')}];}
+  if(method==='POST'&&!fileId){writable(member,row);const name=textField(body.filename,180);
+   if(typeof body.base64!=='string'||body.base64.length>2796204||!/^[A-Za-z0-9+/]*={0,2}$/.test(body.base64))invalid('arquivo');
+   const bytes=Buffer.from(body.base64,'base64');if(!bytes.length||bytes.length>2097152||bytes.toString('base64')!==body.base64)invalid('arquivo');
+   const r=await db.query('INSERT INTO vant.lead_files(tenant_id,lead_id,filename,contents) VALUES($1,$2,$3,$4) RETURNING id,filename',[tenant,id,name,bytes]);await log(ctx,kind,id,'attached',{filename:name});return [201,r.rows[0]];
+  }
+ }
+ reject(404,'route','Ação não encontrada.');
+}
++params.length);}where.push(clause);};
  for(const k of ['source','segment','owner_id','team_id','account_id','lead_id','contact_id','pipeline_id','stage_id','status','kind']){
   const v=url.searchParams.get(k);if(v&&fields.includes(k))add(k+'=?',value(k,v));
  }
