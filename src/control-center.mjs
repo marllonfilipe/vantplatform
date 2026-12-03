@@ -22,6 +22,6 @@ export async function controlCenterRoutes({pool,url,method,headers}){
   const {rows}=await pool.query('SELECT vant.control_center_overview() AS summary');
   return [200,{summary:rows[0].summary}];
  }
- const {rows}=await pool.query("SELECT vant.control_center_tenants() AS item ORDER BY item->>'name'");
+ const {rows}=await pool.query('SELECT vant.control_center_tenants() AS item');
  return [200,{items:rows.map(row=>row.item)}];
 }
