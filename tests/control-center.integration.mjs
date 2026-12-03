@@ -29,6 +29,9 @@ test('Control Center exige identidade administrativa separada e não expõe tena
   const auditList=await (await fetch(origin+'/api/v1/control-center/audit?limit=10',{headers:{'x-vant-control-key':process.env.VANT_CONTROL_CENTER_KEY}})).json();
   assert.ok(Array.isArray(auditList.items));
   if(auditList.items[0]){assert.equal(typeof auditList.items[0].tenant_id,'string');assert.equal(typeof auditList.items[0].action,'string');assert.equal(typeof auditList.items[0].created_at,'string');assert.equal(Object.hasOwn(auditList.items[0],'email'),false);}
+  const memberList=await (await fetch(origin+'/api/v1/control-center/tenants/00000000-0000-0000-0000-000000000000/members',{headers:{'x-vant-control-key':process.env.VANT_CONTROL_CENTER_KEY}})).json();
+  assert.ok(Array.isArray(memberList.items));
+  if(memberList.items[0]){assert.equal(typeof memberList.items[0].id,'string');assert.equal(typeof memberList.items[0].role,'string');assert.equal(Object.hasOwn(memberList.items[0],'password_hash'),false);}
  }finally{
   if(server.listening)await new Promise(resolve=>server.close(resolve));
   await pool.end();await admin.end();
