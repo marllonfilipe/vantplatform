@@ -290,3 +290,11 @@ Missão 12 · funis associados a unidades implementados na migration 067, API do
 
 
 Missão 12 · filtro de unidade nos indicadores publicado após testes de integração e navegador. O endpoint de opções é restrito a perfis de gestão; leads e atividades concluídas/pendentes são agregados via equipe e oportunidades por funil (ou equipe nos funis compartilhados). A visão sem filtro permanece consolidada. Recomendações sem associação verificável e registros sem unidade são omitidos da visão filtrada. A visibilidade de registros no CRM ainda não está restrita por unidade; a missão segue parcial. [Detalhes e limitações](missoes/12-governanca.md#indicadores-por-unidade).
+
+
+## Checkpoint de 03/12/2026
+
+- Main confirmado em `bbeb98c959b5386bf4dc54a0bb85872013041196`.
+- Missão 12: unidades, equipes, funis, indicadores por unidade, endpoint de unidades acessíveis e filtro CRM por unidade publicados; o filtro valida tenant e vínculo de equipe.
+- Missão 05 continua pendente exclusivamente de homologação real do WhatsApp; não houve simulação.
+- Missão 13 permanece tecnicamente pendente. Próxima fatia independente: identidade administrativa separada e visão global somente para operações autorizadas.

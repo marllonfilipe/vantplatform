@@ -4,7 +4,9 @@ Diretriz do proprietário de 19/11/2026. O cronograma original, as entregas já 
 
 A Missão 05 permanece pendente do pareamento e da troca de mensagens entre aparelhos autorizados. Para reconhecer seu aceite, conferir o job de homologação ao vivo efetivamente executado e aprovado, ou evidência equivalente registrada pelo proprietário. Uma execução ignorada e a suíte de infraestrutura não comprovam esse aceite. Até lá, os incrementos seguintes usam dados do CRM e da própria plataforma. Concluída a homologação, retomar a primeira entrega pendente na ordem original e integrar os itens de canal adiados.
 
-## Situação das 13 missões em 27/11/2026
+## Situação das 13 missões em 03/12/2026
+
+A auditoria retomada integrou o PR #28 (`a04378f`) e o PR #29 (`8a2ea86`). O escopo CRM por unidade foi publicado no PR #35 (`bbeb98c`), com Fundação SaaS e Inteligência local aprovadas.
 
 Esta é uma revisão de continuidade. Os critérios originais de aceite constam do [cronograma](cronograma.md). A auditoria final ainda precisa confrontar cada requisito do plano original com código, testes, publicação e homologação.
 
@@ -323,3 +325,11 @@ A migration 067 associa um funil à unidade da mesma empresa ou o deixa comparti
 ### Missão 12 · indicadores por unidade
 
 Integrei filtro de unidade ao dashboard. As opções só são entregues a owner/manager; os filtros de unidade organizam leads e atividades pelas equipes e oportunidades pelo pipeline (ou equipe quando o pipeline é compartilhado). Recomendações e registros sem vínculo classificável ficam fora da visão filtrada. O teste `tests/dashboard.integration.mjs` agora confere dados reais do tenant, funil e equipe da unidade no PostgreSQL e no Chromium. A visão consolidada continua sem filtro. Próxima etapa: aplicar autorização por unidade/equipe às rotas de leitura e gravação do CRM com compatibilidade explícita para registros legados. Missão 12 ainda parcial.
+
+
+## Checkpoint de 03/12/2026
+
+- Main confirmado em `bbeb98c959b5386bf4dc54a0bb85872013041196`.
+- Missão 12: unidades, equipes, funis, indicadores por unidade, endpoint de unidades acessíveis e filtro CRM por unidade publicados; o filtro valida tenant e vínculo de equipe.
+- Missão 05 continua pendente exclusivamente de homologação real do WhatsApp; não houve simulação.
+- Missão 13 permanece tecnicamente pendente. Próxima fatia independente: identidade administrativa separada e visão global somente para operações autorizadas.
