@@ -341,3 +341,15 @@ Integrei filtro de unidade ao dashboard. As opções só são entregues a owner/
 - Missão 13: identidade administrativa por `VANT_CONTROL_CENTER_KEY`, visão agregada (`/overview`), catálogo de tenants (`/tenants`) e auditoria operacional (`/audit`) publicados com funções `SECURITY DEFINER`, `search_path` fixo e testes de autenticação/shape aprovados nos workflows Fundação SaaS e Inteligência local.
 - Ainda pendentes para a missão integral: interface administrativa separada, gestão detalhada de tenants/usuários, planos e assinaturas, monitoramento dos módulos, finanças, suporte, permissões granulares, testes de carga/homologação operacional.
 - Missão 05 permanece pendente somente de homologação real do WhatsApp; nenhum aceite foi simulado. A tarefa agendada responsável permanece pausada conforme configuração anterior.
+
+
+## Checkpoint de 03/12/2026 — Missão 13 · administração de usuários
+
+- **PR #39 integrado:** catálogo protegido de usuários por tenant; commit de merge na `main`: `9bd24966ea457ecf24e07b943bd0cf6ed2adfc09`.
+- **PR #40 integrado:** `POST /api/v1/control-center/tenants/{tenantId}/members/{memberId}/deactivate`; merge na `main`: `edb93634529e1c64ed8ecb6e9ee9d33707927123`.
+- A operação usa função `SECURITY DEFINER`, impede desativar o último owner ativo, revoga sessões do membro e grava auditoria com `request_id`. O retorno nunca inclui `password_hash`, sessões ou tokens.
+- Checks CI do PR #40: **Validar fundação SaaS — sucesso**; **Validar inteligência local — sucesso**.
+- **Missão 13:** implementação técnica avançada, ainda não integral; pendem UI administrativa, edição/convites/roles, catálogo de planos/assinaturas, observabilidade operacional e homologação de produção.
+- **Missão 12:** permanecem pendentes políticas completas de escrita/retensão, documentação operacional, testes de carga e homologação das integrações externas.
+- **Pendências externas preservadas:** homologação real do WhatsApp (Missão 05) e conta autorizada do RD Station (Missão 11). Nenhuma foi simulada.
+- **Próxima ação exata:** implementar a próxima fatia independente de governança/assinaturas ou completar a UI/convites do Control Center, sempre com teste de integração e publicação após CI verde.

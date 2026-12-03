@@ -306,3 +306,11 @@ Missão 12 · filtro de unidade nos indicadores publicado após testes de integr
 - Missão 13: identidade administrativa por `VANT_CONTROL_CENTER_KEY`, visão agregada (`/overview`), catálogo de tenants (`/tenants`) e auditoria operacional (`/audit`) publicados com funções `SECURITY DEFINER`, `search_path` fixo e testes de autenticação/shape aprovados nos workflows Fundação SaaS e Inteligência local.
 - Ainda pendentes para a missão integral: interface administrativa separada, gestão detalhada de tenants/usuários, planos e assinaturas, monitoramento dos módulos, finanças, suporte, permissões granulares, testes de carga/homologação operacional.
 - Missão 05 permanece pendente somente de homologação real do WhatsApp; nenhum aceite foi simulado. A tarefa agendada responsável permanece pausada conforme configuração anterior.
+
+
+## Auditoria incremental de 03/12/2026 — Missão 13
+
+- **Verificado e publicado:** leitura de membros por tenant (PR #39) e desativação segura (PR #40), ambos integrados na `main` com CI verde.
+- **Critérios cobertos:** identidade administrativa separada, isolamento por tenant, não exposição de credenciais, revogação de sessões, proteção do último owner e trilha de auditoria.
+- **Ainda ausente:** interface administrativa, convites/alteração de papel, reativação controlada, planos/assinaturas e observabilidade de produção. Esses itens continuam como implementação pendente, não homologação.
+- **Aceite externo:** somente WhatsApp e RD Station continuam dependentes de credenciais/contas autorizadas.
