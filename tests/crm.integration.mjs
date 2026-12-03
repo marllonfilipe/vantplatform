@@ -302,7 +302,9 @@ test('CRM, persistência e navegação',async t=>{
   const pipelineDialog=page.getByRole('dialog');
   assert.equal(await pipelineDialog.getByLabel('Unidade responsável').inputValue(),unit.id);
   await pipelineDialog.getByLabel('Unidade responsável').selectOption(secondUnit.id);
+  const pipelineUpdate=page.waitForResponse(r=>r.url().endsWith('/pipelines/'+pipe.id)&&r.request().method()==='PATCH');
   await pipelineDialog.getByRole('button',{name:'Salvar',exact:true}).click();
+  assert.equal((await pipelineUpdate).status(),200);
   await page.getByRole('button',{name:'Editar funil',exact:true}).waitFor();
   assert.equal((await call('pipelines')).items.find(item=>item.id===pipe.id).unit_id,secondUnit.id);
   const updated=page.waitForResponse(r=>r.url().endsWith('/deals/'+deal.id)&&r.request().method()==='PATCH');await page.getByLabel('Mover Contrato anual').selectOption(pipe.stages[0].id);assert.equal((await updated).status(),200);await page.locator('.lane').filter({has:page.getByRole('heading',{name:'Contato',exact:true})}).getByRole('button',{name:'Contrato anual'}).waitFor();
