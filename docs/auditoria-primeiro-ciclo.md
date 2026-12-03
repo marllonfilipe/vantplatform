@@ -298,3 +298,11 @@ Missão 12 · filtro de unidade nos indicadores publicado após testes de integr
 - Missão 12: unidades, equipes, funis, indicadores por unidade, endpoint de unidades acessíveis e filtro CRM por unidade publicados; o filtro valida tenant e vínculo de equipe.
 - Missão 05 continua pendente exclusivamente de homologação real do WhatsApp; não houve simulação.
 - Missão 13 permanece tecnicamente pendente. Próxima fatia independente: identidade administrativa separada e visão global somente para operações autorizadas.
+
+
+## Checkpoint de 03/12/2026 — Missão 13
+
+- Main confirmado em `200aef6daca916bf70bb471528a79fe9adb81316` após o merge do PR #38.
+- Missão 13: identidade administrativa por `VANT_CONTROL_CENTER_KEY`, visão agregada (`/overview`), catálogo de tenants (`/tenants`) e auditoria operacional (`/audit`) publicados com funções `SECURITY DEFINER`, `search_path` fixo e testes de autenticação/shape aprovados nos workflows Fundação SaaS e Inteligência local.
+- Ainda pendentes para a missão integral: interface administrativa separada, gestão detalhada de tenants/usuários, planos e assinaturas, monitoramento dos módulos, finanças, suporte, permissões granulares, testes de carga/homologação operacional.
+- Missão 05 permanece pendente somente de homologação real do WhatsApp; nenhum aceite foi simulado. A tarefa agendada responsável permanece pausada conforme configuração anterior.
