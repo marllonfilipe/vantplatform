@@ -1,0 +1,11 @@
+# Missão 13 · V4NT Control Center
+
+## Identidade administrativa separada
+
+A primeira fatia técnica do Control Center introduz `GET /api/v1/control-center/overview`. O endpoint não utiliza a sessão de uma empresa cliente: exige a credencial operacional `VANT_CONTROL_CENTER_KEY` no cabeçalho `x-vant-control-key`, mantida somente no ambiente de execução. A comparação usa digest e comparação resistente a tempo.
+
+A migration 068 cria a função `vant.control_center_overview()` como `SECURITY DEFINER`, com `search_path` fixo, revoga acesso público e concede execução apenas ao papel interno `vant_app`. O resumo agregado não retorna nomes, e-mails ou registros de clientes; expõe somente contagens de tenants, membros ativos, oportunidades abertas e eventos de auditoria nas últimas 24 horas. Credencial ausente ou incorreta retorna 401, e a rota não aceita sessão de cliente como substituta.
+
+## Estado e próxima etapa
+
+A fatia está implementada e coberta por `tests/control-center.integration.mjs`. Ela não constitui a missão integral: ainda faltam interface administrativa separada, gestão de tenants, usuários, planos/assinaturas, monitoramento dos módulos, suporte, finanças, permissões granulares e homologação operacional. Próxima etapa independente: adicionar catálogo de tenants e auditoria administrativa sem expor dados no contexto de cliente.

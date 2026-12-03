@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { audit, withTenant } from './db.mjs';
 import { digest, dummyHash, isUuid, issueSession, mayManageTeams, parseSession, verifyPassword } from './security.mjs';
 import { ApiError, pagination, readJson, reject, respond, textField } from './http.mjs';
+import { controlCenterRoutes } from './control-center.mjs';
 
 const ttlSeconds=8*60*60;
 function sessionCookie(value, secure, ttl) {
@@ -72,6 +73,8 @@ export function createApp({pool,origin,environment='development',featureRoutes,s
           return respond(res,200,{authenticated:true});
         } finally { hashing--; }
       }
+      const controlCenter=await controlCenterRoutes({pool,url,method:req.method,headers:req.headers,requestId});
+      if (controlCenter) return respond(res,...controlCenter);
       const session=cookieValue(req);
       if (!session) reject(401,'session','Entre para continuar.');
       const body=['POST','PUT','PATCH'].includes(req.method) && path!=='/api/v1/auth/logout' ? await readJson(req,path.startsWith('/api/v1/inbox/')&&path.endsWith('/messages')?5700000:path.endsWith('/files')?2900000:path.endsWith('/import')?650000:65536) : {};
