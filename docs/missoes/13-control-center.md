@@ -11,6 +11,10 @@ A migration 068 cria a função `vant.control_center_overview()` como `SECURITY 
 
 `GET /api/v1/control-center/tenants` usa a mesma identidade administrativa e uma função `SECURITY DEFINER` separada. Retorna somente identificador, nome, data de criação, membros ativos e oportunidades abertas por tenant; não expõe credenciais, sessões ou dados de leads. O teste integrado cobre a autenticação e a forma do catálogo.
 
+## Auditoria operacional
+
+`GET /api/v1/control-center/audit?limit=50` lista até 100 eventos agregados da trilha de auditoria, sempre protegidos pela mesma identidade operacional. A função `SECURITY DEFINER` retorna tenant, ação, objeto, request e data, sem e-mail ou credenciais. O limite é restringido no backend para evitar consultas sem controle.
+
 ## Estado e próxima etapa
 
 A fatia está implementada e coberta por `tests/control-center.integration.mjs`. Ela não constitui a missão integral: ainda faltam interface administrativa separada, gestão de tenants, usuários, planos/assinaturas, monitoramento dos módulos, suporte, finanças, permissões granulares e homologação operacional. Próxima etapa independente: adicionar catálogo de tenants e auditoria administrativa sem expor dados no contexto de cliente.
