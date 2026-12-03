@@ -47,6 +47,15 @@ test('Control Center exige identidade administrativa separada e não expõe tena
   assert.equal(sessionState.rows[0].count,0);
   const auditState=await admin.query("SELECT action,object_id FROM vant.audit WHERE tenant_id=$1 ORDER BY id DESC LIMIT 1",[managedTenant]);
   assert.deepEqual(auditState.rows[0],{action:'control_center.member.deactivated',object_id:managedMember});
+  const activate=await fetch(origin+'/api/v1/control-center/tenants/'+managedTenant+'/members/'+managedMember+'/activate',{method:'POST',headers:{origin,'x-vant-control-key':process.env.VANT_CONTROL_CENTER_KEY}});
+  assert.equal(activate.status,200);
+  const activatedBody=await activate.json();
+  assert.equal(activatedBody.member.updated,true);
+  assert.equal(activatedBody.member.member_id,managedMember);
+  const reactivatedState=await admin.query('SELECT active FROM vant.members WHERE tenant_id=$1 AND id=$2',[managedTenant,managedMember]);
+  assert.equal(reactivatedState.rows[0].active,true);
+  const activationAudit=await admin.query("SELECT action,object_id FROM vant.audit WHERE tenant_id=$1 ORDER BY id DESC LIMIT 1",[managedTenant]);
+  assert.deepEqual(activationAudit.rows[0],{action:'control_center.member.activated',object_id:managedMember});
  }finally{
   if(server.listening)await new Promise(resolve=>server.close(resolve));
   await pool.end();await admin.end();
