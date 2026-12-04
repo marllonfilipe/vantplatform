@@ -314,3 +314,11 @@ Missão 12 · filtro de unidade nos indicadores publicado após testes de integr
 - **Critérios cobertos:** identidade administrativa separada, isolamento por tenant, não exposição de credenciais, revogação de sessões, proteção do último owner e trilha de auditoria.
 - **Ainda ausente:** interface administrativa, convites/alteração de papel, reativação controlada, planos/assinaturas e observabilidade de produção. Esses itens continuam como implementação pendente, não homologação.
 - **Aceite externo:** somente WhatsApp e RD Station continuam dependentes de credenciais/contas autorizadas.
+
+
+## Auditoria incremental de 03/12/2026 — ciclo de acesso de usuários
+
+- **PR #41 verificado e publicado:** desativar e reativar usuário por tenant com funções `SECURITY DEFINER`, proteção do último owner, revogação de sessões e auditoria.
+- **Testes reais:** dois workflows do GitHub Actions passaram no commit `9d61c0407f0b4ce9730fb3c614fa52d3f7e1f564`; merge confirmado em `5858a111fb19665ea55cc9b4c5b9ec07bf171358`.
+- **Pendências técnicas não homologatórias:** UI/convites/roles, planos/assinaturas, políticas de escrita/retenção, carga e observabilidade.
+- **Pendências externas legítimas:** homologação autorizada do WhatsApp (Missão 05) e conta autorizada do RD Station (Missão 11).

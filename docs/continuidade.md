@@ -353,3 +353,12 @@ Integrei filtro de unidade ao dashboard. As opções só são entregues a owner/
 - **Missão 12:** permanecem pendentes políticas completas de escrita/retensão, documentação operacional, testes de carga e homologação das integrações externas.
 - **Pendências externas preservadas:** homologação real do WhatsApp (Missão 05) e conta autorizada do RD Station (Missão 11). Nenhuma foi simulada.
 - **Próxima ação exata:** implementar a próxima fatia independente de governança/assinaturas ou completar a UI/convites do Control Center, sempre com teste de integração e publicação após CI verde.
+
+
+## Checkpoint de 03/12/2026 — Missão 13 · ciclo de acesso de usuários
+
+- **PR #41 integrado:** reativação administrativa auditada via `POST /api/v1/control-center/tenants/{tenantId}/members/{memberId}/activate`; commit de merge na `main`: `5858a111fb19665ea55cc9b4c5b9ec07bf171358`.
+- O ciclo de acesso agora cobre catálogo, desativação (com revogação de sessões) e reativação. Cada transição gera auditoria e não expõe credenciais.
+- Checks CI do PR #41: **Validar fundação SaaS — sucesso**; **Validar inteligência local — sucesso**.
+- **Missão 13 ainda não integral:** continuam pendentes UI administrativa, convites/alteração de papel, catálogo de planos/assinaturas, observabilidade operacional e homologação de produção.
+- **Missão 12 ainda não integral:** continuam pendentes políticas completas de escrita/retenção, documentação operacional, testes de carga e homologação das integrações externas.
