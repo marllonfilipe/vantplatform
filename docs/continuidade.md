@@ -362,3 +362,12 @@ Integrei filtro de unidade ao dashboard. As opções só são entregues a owner/
 - Checks CI do PR #41: **Validar fundação SaaS — sucesso**; **Validar inteligência local — sucesso**.
 - **Missão 13 ainda não integral:** continuam pendentes UI administrativa, convites/alteração de papel, catálogo de planos/assinaturas, observabilidade operacional e homologação de produção.
 - **Missão 12 ainda não integral:** continuam pendentes políticas completas de escrita/retenção, documentação operacional, testes de carga e homologação das integrações externas.
+
+
+## Checkpoint de 04/12/2026 — Missão 12 · autorização operacional por unidade
+
+- **PR #42 integrado:** autorização de unidade aplicada às leituras e alterações diretas de leads, oportunidades e atividades para membros não gestores; merge na `main`: `8c0ce7c3c69bc023271807f430cf7b98872c0ca9`.
+- Registros legados sem unidade permanecem acessíveis para compatibilidade; registros associados a unidade exigem equipe vinculada do membro. Gestores mantêm a visão administrativa.
+- Checks CI: **Validar fundação SaaS — sucesso**; **Validar inteligência local — sucesso**.
+- **Missão 12 ainda parcial:** faltam políticas completas de escrita/retenção, cobertura de todos os fluxos de mutação, documentação operacional, testes de carga e homologação das integrações externas.
+- **Missão 13 ainda parcial:** faltam UI administrativa, convites/alteração de papéis, catálogo de planos/assinaturas, observabilidade operacional e homologação de produção.

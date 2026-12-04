@@ -322,3 +322,11 @@ Missão 12 · filtro de unidade nos indicadores publicado após testes de integr
 - **Testes reais:** dois workflows do GitHub Actions passaram no commit `9d61c0407f0b4ce9730fb3c614fa52d3f7e1f564`; merge confirmado em `5858a111fb19665ea55cc9b4c5b9ec07bf171358`.
 - **Pendências técnicas não homologatórias:** UI/convites/roles, planos/assinaturas, políticas de escrita/retenção, carga e observabilidade.
 - **Pendências externas legítimas:** homologação autorizada do WhatsApp (Missão 05) e conta autorizada do RD Station (Missão 11).
+
+
+## Auditoria incremental de 04/12/2026 — autorização operacional
+
+- **PR #42 verificado/publicado:** escopo de unidade agora é conferido também em leitura e alteração de registro direto no CRM para leads, oportunidades e atividades.
+- **Evidência:** CI verde no commit `29a505c1ae18ac1d0b39cf0d9443501583da1736`; merge confirmado em `8c0ce7c3c69bc023271807f430cf7b98872c0ca9`.
+- **Lacunas técnicas restantes:** políticas de escrita/retenção, UI e governança administrativa, planos/assinaturas, carga e observabilidade.
+- **Homologações externas legítimas:** WhatsApp (Missão 05) e RD Station com conta autorizada (Missão 11).
