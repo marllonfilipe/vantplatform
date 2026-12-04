@@ -34,7 +34,9 @@ async function log(ctx,kind,id,action,changes){
  await audit(db,tenant,member.id,'crm.'+kind+'.'+action,id,requestId);
 }
 async function save(ctx,kind,body,old){
- const {db,member,tenant}=ctx;writable(member,old);
+ const {db,member,tenant}=ctx;
+ if(old)await assertUnitRecordAccess(ctx,kind,old);
+ writable(member,old);
  const columns=entities[kind].fields.split(' '),data={};
  for(const k of columns)if(Object.hasOwn(body,k))data[k]=value(k,body[k]);
  if(!old && columns.includes('owner_id'))data.owner_id??=member.id;
@@ -69,6 +71,7 @@ export async function recordSdrAnswers(ctx,runId,answers){
  const run=(await ctx.db.query("SELECT subject_id,result FROM vant.core_runs WHERE tenant_id=$1 AND id=$2 AND subject_kind='lead'",[ctx.tenant,runId])).rows[0];
  if(!run)reject(404,'missing','Análise não encontrada.');
  const lead=await record(ctx.db,'leads',run.subject_id,true);
+ await assertUnitRecordAccess(ctx,'leads',lead);
  writable(ctx.member,lead);
  const changes={};
  for(const [field,answer] of Object.entries(answers)){
@@ -123,6 +126,23 @@ export function updateContactRole(ctx,old,values){return save(ctx,'contacts',val
 export function updateProspectAccount(ctx,current,fields){return save(ctx,'accounts',fields,current);}
 export function createCrmAccount(ctx,values){return save(ctx,'accounts',values);}
 export function createCrmActivity(ctx,task){return save(ctx,'activities',task);}
+
+async function assertUnitRecordAccess(ctx,kind,row){
+ if(!row||mayManageTeams(ctx.member.role)||!['leads','deals','activities'].includes(kind))return;
+ const queries={
+  leads:'SELECT t.unit_id FROM vant.leads l LEFT JOIN vant.teams t ON t.tenant_id=l.tenant_id AND t.id=l.team_id WHERE l.tenant_id=$1 AND l.id=$2',
+  deals:'SELECT coalesce(p.unit_id,t.unit_id) AS unit_id FROM vant.deals d LEFT JOIN vant.pipelines p ON p.tenant_id=d.tenant_id AND p.id=d.pipeline_id LEFT JOIN vant.teams t ON t.tenant_id=d.tenant_id AND t.id=d.team_id WHERE d.tenant_id=$1 AND d.id=$2',
+  activities:'SELECT coalesce(p.unit_id,t.unit_id) AS unit_id FROM vant.activities a LEFT JOIN vant.leads l ON l.tenant_id=a.tenant_id AND l.id=a.lead_id LEFT JOIN vant.deals d ON d.tenant_id=a.tenant_id AND d.id=a.deal_id LEFT JOIN vant.pipelines p ON p.tenant_id=d.tenant_id AND p.id=d.pipeline_id LEFT JOIN vant.teams t ON t.tenant_id=a.tenant_id AND t.id=coalesce(l.team_id,d.team_id) WHERE a.tenant_id=$1 AND a.id=$2'
+ };
+ const {rows}=await ctx.db.query(queries[kind],[ctx.tenant,row.id]);
+ const unitId=rows[0]?.unit_id;
+ if(!unitId)return;
+ const access=await ctx.db.query(`SELECT 1 FROM vant.business_units bu WHERE bu.tenant_id=$1 AND bu.id=$2 AND EXISTS (
+   SELECT 1 FROM vant.teams team JOIN vant.team_members tm ON tm.tenant_id=team.tenant_id AND tm.team_id=team.id
+   WHERE team.tenant_id=bu.tenant_id AND team.unit_id=bu.id AND tm.member_id=$3)`,[ctx.tenant,unitId,ctx.member.id]);
+ if(!access.rowCount)reject(403,'unit','O registro pertence a uma unidade sem acesso para este usuário.');
+}
+
 async function list(ctx,kind){
  const {db,url}=ctx,fields=entities[kind].fields.split(' '),where=[],params=[];
  const add=(clause,v)=>{params.push(v);where.push(clause.replace('?', '$'+params.length));};
@@ -207,6 +227,7 @@ export async function crmRoutes(ctx){
  if(!id&&method==='GET')return [200,await list(ctx,kind)];
  if(!id&&method==='POST')return [201,await save(ctx,kind,body)];
  const row=await record(db,kind,id,method!=='GET');
+ await assertUnitRecordAccess(ctx,kind,row);
  if(!action&&method==='GET')return [200,row];
  if(!action&&method==='PATCH')return [200,await save(ctx,kind,body,row)];
  if(!action&&method==='DELETE'&&kind==='leads'){
