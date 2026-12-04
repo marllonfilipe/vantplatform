@@ -254,6 +254,8 @@ test('CRM, persistência e navegação',async t=>{
   await admin.query("INSERT INTO vant.team_members(tenant_id,team_id,member_id) VALUES($1,$2,$3)",[a,unitTeam,viewer]);
   const viewerUnits=(await (await req('business-units/accessible','GET',undefined,cv)).json()).items;
   assert.deepEqual(viewerUnits.map(item=>item.id),[unit.id]);
+  const viewerDirectLead=await req('crm/leads/'+lead.id,'GET',undefined,cv);
+  assert.equal(viewerDirectLead.status,200);
   await admin.query("UPDATE vant.leads SET team_id=$2 WHERE id=$1",[lead.id,unitTeam]);
   assert.equal((await call('leads?unit='+unit.id)).items.length,1);
   const viewerLeadResponse=await req('crm/leads?unit='+unit.id,'GET',undefined,cv);
