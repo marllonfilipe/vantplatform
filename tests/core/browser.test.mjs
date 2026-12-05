@@ -26,6 +26,12 @@ test('gestor indexa e consulta política comercial no Chromium',async()=>{
     browser=await chromium.launch({executablePath:process.env.CHROME_BIN??'/usr/bin/google-chrome',args:['--no-sandbox']});
     const page=await browser.newPage();
     await page.goto(origin);
+    const loginTheme=page.locator('#loginThemeToggle');
+    await loginTheme.click();
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
+    assert.equal(await page.evaluate(()=>localStorage.getItem('vant-theme')),'light');
+    await loginTheme.click();
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
     await page.getByLabel('Identificador da empresa').fill(tenant);
     await page.getByLabel('E-mail',{exact:true}).fill(email);
     await page.getByRole('button',{name:'Mostrar'}).click();
