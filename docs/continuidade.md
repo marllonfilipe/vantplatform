@@ -371,3 +371,11 @@ Integrei filtro de unidade ao dashboard. As opções só são entregues a owner/
 - Checks CI: **Validar fundação SaaS — sucesso**; **Validar inteligência local — sucesso**.
 - **Missão 12 ainda parcial:** faltam políticas completas de escrita/retenção, cobertura de todos os fluxos de mutação, documentação operacional, testes de carga e homologação das integrações externas.
 - **Missão 13 ainda parcial:** faltam UI administrativa, convites/alteração de papéis, catálogo de planos/assinaturas, observabilidade operacional e homologação de produção.
+
+
+## Checkpoint de 05/12/2026 — Missões 15/17 · acessibilidade
+
+- **PR #45 integrado na `main`:** commit `1a689eda7cf177ed6b68100eef17330ed64eb238`.
+- Entregue: skip link para o conteúdo principal, foco visível já existente preservado e suporte a `prefers-reduced-motion`; validação adicionada ao fluxo Chromium.
+- CI do commit `681d95c02a32ca451158512c16e2037a8b826922`: **Validar fundação SaaS — sucesso** e **Validar inteligência local — sucesso**.
+- Missões 15/17 continuam parciais: faltam auditoria visual integral, componentes/tokens adicionais, navegação completa, responsividade de todos os módulos e revisão WCAG ampla.
