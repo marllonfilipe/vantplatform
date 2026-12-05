@@ -1,7 +1,7 @@
 import {unitPage} from './business-units.js';
 const el=id=>document.getElementById(id);
 const savedTheme=localStorage.getItem('vant-theme');
-const preferredTheme=savedTheme==='light'||savedTheme==='dark'?savedTheme:(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');
+const preferredTheme=savedTheme==='light'||savedTheme==='dark'?savedTheme:'dark';
 document.documentElement.dataset.theme=preferredTheme;
 function setTheme(theme){const next=theme==='light'?'light':'dark';document.documentElement.dataset.theme=next;localStorage.setItem('vant-theme',next);const toggle=document.getElementById('themeToggle');if(toggle)toggle.textContent=next==='light'?'Tema escuro':'Tema claro';toggle?.setAttribute('aria-label',next==='light'?'Usar tema escuro':'Usar tema claro');}
 const main=el('content'), status=el('status');
