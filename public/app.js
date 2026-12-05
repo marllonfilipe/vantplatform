@@ -1,5 +1,9 @@
 import {unitPage} from './business-units.js';
 const el=id=>document.getElementById(id);
+const savedTheme=localStorage.getItem('vant-theme');
+const preferredTheme=savedTheme==='light'||savedTheme==='dark'?savedTheme:'dark';
+document.documentElement.dataset.theme=preferredTheme;
+function setTheme(theme){const next=theme==='light'?'light':'dark';document.documentElement.dataset.theme=next;localStorage.setItem('vant-theme',next);const toggle=document.getElementById('themeToggle');if(toggle)toggle.textContent=next==='light'?'Tema escuro':'Tema claro';toggle?.setAttribute('aria-label',next==='light'?'Usar tema escuro':'Usar tema claro');}
 const main=el('content'), status=el('status');
 function node(tag,text,cls) { const n=document.createElement(tag); if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n; }
 function button(label,action){const b=node('button',label);b.type='button';b.addEventListener('click',()=>Promise.resolve(action()).catch(error=>{status.textContent=error.message;}));return b;}
@@ -104,6 +108,8 @@ function confirmRevocation(id){
   }),button('Voltar às sessões',showSessions));
 }
 const showProfile=()=>modal(who.name,pair('E-mail',who.email),pair('Empresa',who.tenant_name),pair('Perfil',({owner:'Proprietário',manager:'Gerente',seller:'Vendedor',viewer:'Leitura'})[who.role]),button('Sessões ativas',showSessions),button('Sair ou trocar de empresa',async()=>{await api('/auth/logout','POST');el('dialog').close();showLogin();}));
+el('themeToggle').onclick=()=>setTheme(document.documentElement.dataset.theme==='light'?'dark':'light');
+setTheme(preferredTheme);
 el('profile').onclick=showProfile;
 el('notifications').onclick=async()=>{
  try{
