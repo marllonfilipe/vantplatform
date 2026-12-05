@@ -330,3 +330,10 @@ Missão 12 · filtro de unidade nos indicadores publicado após testes de integr
 - **Evidência:** CI verde no commit `29a505c1ae18ac1d0b39cf0d9443501583da1736`; merge confirmado em `8c0ce7c3c69bc023271807f430cf7b98872c0ca9`.
 - **Lacunas técnicas restantes:** políticas de escrita/retenção, UI e governança administrativa, planos/assinaturas, carga e observabilidade.
 - **Homologações externas legítimas:** WhatsApp (Missão 05) e RD Station com conta autorizada (Missão 11).
+
+
+## Auditoria incremental de 05/12/2026 — UX de acesso
+
+- **PR #44 auditado e integrado:** commit `9af2d2adc8a3232ccc1b9964efbb34b8fe79fca6`.
+- **Critérios verificados:** alternância de visibilidade da senha, rótulo acessível, responsividade e teste Chromium; workflows Fundação SaaS e Inteligência local passaram.
+- **Pendências técnicas da Missão 14:** OAuth Google/Microsoft, recuperação real de conta e homologação dos provedores continuam não implementados; dependem de configuração externa autorizada.
