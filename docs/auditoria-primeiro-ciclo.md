@@ -330,3 +330,11 @@ Missão 12 · filtro de unidade nos indicadores publicado após testes de integr
 - **Evidência:** CI verde no commit `29a505c1ae18ac1d0b39cf0d9443501583da1736`; merge confirmado em `8c0ce7c3c69bc023271807f430cf7b98872c0ca9`.
 - **Lacunas técnicas restantes:** políticas de escrita/retenção, UI e governança administrativa, planos/assinaturas, carga e observabilidade.
 - **Homologações externas legítimas:** WhatsApp (Missão 05) e RD Station com conta autorizada (Missão 11).
+
+
+## Auditoria incremental de 05/12/2026 — Design System e temas
+
+- **PR #43 auditado e integrado:** commit `a37c8e5eafbf35d827d5125b8a8c00f3293d0335`.
+- **Critérios verificados:** tokens centralizados, paleta V4NT, tema claro/escuro, persistência local e interação Chromium; ambos os workflows de CI passaram.
+- **Escopo ainda parcial:** Missões 15/17 continuam com auditoria visual completa, componentes adicionais, responsividade avançada e acessibilidade integral pendentes.
+- **Missão 14:** OAuth Google/Microsoft e recuperação real não foram simulados; dependem de configuração/credenciais autorizadas dos provedores.

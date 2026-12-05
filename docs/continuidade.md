@@ -371,3 +371,12 @@ Integrei filtro de unidade ao dashboard. As opções só são entregues a owner/
 - Checks CI: **Validar fundação SaaS — sucesso**; **Validar inteligência local — sucesso**.
 - **Missão 12 ainda parcial:** faltam políticas completas de escrita/retenção, cobertura de todos os fluxos de mutação, documentação operacional, testes de carga e homologação das integrações externas.
 - **Missão 13 ainda parcial:** faltam UI administrativa, convites/alteração de papéis, catálogo de planos/assinaturas, observabilidade operacional e homologação de produção.
+
+
+## Checkpoint de 05/12/2026 — Missões 15/17 · Design System e temas
+
+- **PR #43 integrado na `main`:** commit `a37c8e5eafbf35d827d5125b8a8c00f3293d0335`.
+- Entregue: tokens visuais V4NT centralizados, paleta preto/grafite/laranja, tema claro/escuro, persistência da preferência em `localStorage` e controle acessível no cabeçalho.
+- Testes reais no commit da branch `6b77c16e3c0d58309eae0620a4f7a22f6e324bad`: workflows **Validar fundação SaaS** e **Validar inteligência local** concluídos com sucesso antes do merge.
+- A entrega cobre uma fatia transversal das Missões 15 e 17; não representa conclusão integral dessas missões.
+- **Próxima ação:** implementar melhoria de UX do login (visibilidade da senha e estado de recuperação) sem simular OAuth. Google/Microsoft OAuth e recuperação real permanecem dependentes de credenciais/configuração do provedor.
