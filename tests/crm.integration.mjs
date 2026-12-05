@@ -272,7 +272,14 @@ test('CRM, persistência e navegação',async t=>{
   const activity=await call('activities','POST',{title:'Reunião',kind:'meeting',lead_id:lead.id},201);await call('activities/'+activity.id,'PATCH',{done_at:new Date().toISOString()});
   assert.ok((await call('leads/'+lead.id)).last_contact_at);await call('leads/'+lead.id,'DELETE',undefined,409);
   browser=await chromium.launch({executablePath:process.env.CHROME_BIN??'/usr/bin/google-chrome',args:['--no-sandbox']});const ctx=await browser.newContext();await ctx.addCookies([{name:'vant_session',value:ca.slice(13),url:origin}]);
-  const page=await ctx.newPage();await page.goto(origin);await page.getByRole('button',{name:'Central de integrações'}).click();
+  const page=await ctx.newPage();await page.goto(origin);
+  const themeToggle=page.getByRole('button',{name:'Alternar tema'});
+  await themeToggle.click();
+  assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('vant-theme')),'light');
+  await themeToggle.click();
+  assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+  await page.getByRole('button',{name:'Central de integrações'}).click();
   await page.getByRole('heading',{name:'Google Sheets',exact:true}).waitFor();
   assert.equal(await page.locator('#context').textContent(),'Operação');
   await page.getByRole('button',{name:'Consultar empresas do RD Station CRM'}).waitFor();
