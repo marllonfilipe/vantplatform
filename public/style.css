@@ -22,3 +22,6 @@
 }
 
 .password-field{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}.password-field button{white-space:nowrap}.password-field input{min-width:0}
+
+.skip-link{position:fixed;left:1rem;top:1rem;z-index:20;padding:.65rem .9rem;border-radius:8px;background:var(--accent);color:var(--accent-contrast);font-weight:700;transform:translateY(-180%);transition:transform .18s ease}.skip-link:focus{transform:translateY(0)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
