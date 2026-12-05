@@ -40,6 +40,7 @@ async function boot(){
   await view('Visão geral');
 }
 el('loginForm').onsubmit=async e=>{e.preventDefault();const form=e.target;el('loginError').textContent='Entrando…';try{await api('/auth/login','POST',Object.fromEntries(new FormData(form)));form.elements.password.value='';el('loginError').textContent='';await boot();}catch(error){el('loginError').textContent=error.message;}};
+el('togglePassword').onclick=()=>{const input=el('password');const visible=input.type==='password';input.type=visible?'text':'password';el('togglePassword').textContent=visible?'Ocultar':'Mostrar';el('togglePassword').setAttribute('aria-label',visible?'Ocultar':'Mostrar');};
 el('menu').onclick=()=>{if(matchMedia('(max-width:760px)').matches)document.body.classList.toggle('mobile-open');else document.body.classList.toggle('nav-off');};
 function ranking(rows,label='Nenhum registro neste período.') {return rows.length?rows.map(r=>pair(r.label,r.count)):[empty(label)];}
 function trend(points){

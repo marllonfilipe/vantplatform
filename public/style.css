@@ -20,3 +20,5 @@
   .revenue-report .row, .revenue-report h2 { break-inside: avoid; }
   .revenue-report h2 { break-after: avoid; }
 }
+
+.password-field{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}.password-field button{white-space:nowrap}.password-field input{min-width:0}

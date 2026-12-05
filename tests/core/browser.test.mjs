@@ -28,6 +28,10 @@ test('gestor indexa e consulta política comercial no Chromium',async()=>{
     await page.goto(origin);
     await page.getByLabel('Identificador da empresa').fill(tenant);
     await page.getByLabel('E-mail',{exact:true}).fill(email);
+    await page.getByRole('button',{name:'Mostrar'}).click();
+    assert.equal(await page.getByLabel('Senha').getAttribute('type'),'text');
+    await page.getByRole('button',{name:'Ocultar'}).click();
+    assert.equal(await page.getByLabel('Senha').getAttribute('type'),'password');
     await page.getByLabel('Senha').fill(password);
     await page.getByRole('button',{name:'Entrar'}).click();
     await page.getByRole('button',{name:'Memória comercial'}).click();
