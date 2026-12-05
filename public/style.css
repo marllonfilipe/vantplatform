@@ -25,3 +25,53 @@
 
 .skip-link{position:fixed;left:1rem;top:1rem;z-index:20;padding:.65rem .9rem;border-radius:8px;background:var(--accent);color:var(--accent-contrast);font-weight:700;transform:translateY(-180%);transition:transform .18s ease}.skip-link:focus{transform:translateY(0)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+:root{--shadow-soft:0 10px 30px rgb(0 0 0/.18);--shadow-panel:0 18px 48px rgb(0 0 0/.2);--radius-sm:12px;--radius-md:18px}
+:root[data-theme=light]{--shadow-soft:0 10px 30px rgb(23 32 42/.1);--shadow-panel:0 18px 48px rgb(23 32 42/.14)}
+body{min-width:320px;background:radial-gradient(circle at 10% -10%,color-mix(in srgb,var(--accent) 11%,transparent),transparent 30%),radial-gradient(circle at 100% 0%,color-mix(in srgb,var(--accent) 7%,transparent),transparent 24%),var(--bg)}
+#workspace{min-width:0}
+aside{background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 92%,var(--accent) 8%),var(--surface));box-shadow:12px 0 36px rgb(0 0 0/.12)}
+.brand{padding:12px 12px 16px;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.brand .muted{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase}
+nav button{border-radius:var(--radius-sm);transition:background .18s ease,border-color .18s ease,transform .18s ease}
+nav button:hover{transform:translateX(2px)}
+nav button[aria-current=page]{box-shadow:inset 3px 0 0 var(--accent)}
+header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(18px);box-shadow:0 1px 0 color-mix(in srgb,var(--line) 80%,transparent)}
+header button,header input{border-radius:var(--radius-sm)}
+#search input{background:color-mix(in srgb,var(--surface-raised) 86%,transparent)}
+button{transition:transform .18s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease}
+button:hover:not(:disabled){transform:translateY(-1px)}
+button:active:not(:disabled){transform:translateY(0)}
+.page{max-width:1440px}
+.heading{margin-bottom:28px}
+.heading h1{font-weight:800}
+.eyebrow{letter-spacing:.16em}
+#filters{padding:5px;background:color-mix(in srgb,var(--surface) 90%,transparent);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-soft)}
+#filters select{border:0;background:transparent}
+.panel,.metric,dialog,.loginbox{border-radius:var(--radius-md);box-shadow:var(--shadow-soft);background:color-mix(in srgb,var(--surface) 96%,transparent)}
+.panel{padding:22px 24px}
+.metric{position:relative;overflow:hidden;padding:22px;min-height:128px}
+.metric::after{content:"";position:absolute;inset:auto -22px -34px auto;width:130px;height:130px;border-radius:50%;background:color-mix(in srgb,var(--accent) 13%,transparent);pointer-events:none}
+.metric:first-child{box-shadow:var(--shadow-panel)}
+.metric strong{font-weight:800}
+.row{padding:11px 0}
+.primary{box-shadow:0 10px 24px color-mix(in srgb,var(--accent) 24%,transparent)}
+#login{position:relative;overflow:hidden;background:radial-gradient(circle at 50% 0%,color-mix(in srgb,var(--accent) 18%,transparent),transparent 40%),var(--bg)}
+.loginbox{box-shadow:var(--shadow-panel);backdrop-filter:blur(18px)}
+.loginbox h1{font-weight:800;letter-spacing:-.045em}
+#loginThemeToggle{display:block;margin:4px 0 0 auto;background:transparent;border-color:transparent;color:var(--muted);font-size:.88rem}
+#loginThemeToggle:hover{color:var(--text);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.loginbox form{margin-top:24px}
+dialog{box-shadow:var(--shadow-panel)}
+@media(max-width:760px){
+  header{padding:10px 12px}
+  header #search{min-width:0}
+  header #search input{width:min(38vw,160px)}
+  .page{padding:20px 14px}
+  .heading{margin-bottom:20px}
+  .panel{padding:18px}
+  .metric{min-height:112px;padding:17px}
+}
+@media(prefers-reduced-motion:reduce){
+  nav button:hover,button:hover:not(:disabled){transform:none}
+}
