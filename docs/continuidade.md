@@ -379,3 +379,12 @@ Integrei filtro de unidade ao dashboard. As opções só são entregues a owner/
 - Entregue: alternância de tema claro/escuro disponível na tela de login, com a mesma persistência `vant-theme` e teste Chromium.
 - CI do commit `e27b7c2d9c30e3f09e338b55f7fb6113ea6a4a6c`: **Validar fundação SaaS — sucesso** e **Validar inteligência local — sucesso**.
 - Missão 15 segue parcial até a auditoria visual completa dos módulos e componentes.
+
+
+## Checkpoint de 05/12/2026 — Missão 16 · auditoria visual
+
+- **PR #47 integrado na `main`:** commit `26048af40507dffbdb08af149a9ee38d60741ee3`.
+- Auditoria aplicada ao layout principal, login, sidebar, cabeçalho, métricas, painéis, filtros, diálogos e breakpoint móvel.
+- Entregue: superfícies com profundidade, hierarquia visual mais clara, cabeçalho sticky, sidebar refinada, métricas com destaque, controles responsivos e acabamento visual do login.
+- Teste real: workflows **Validar fundação SaaS** e **Validar inteligência local** passaram no commit `685e012e80a3b6f3f6c04f7866ab4b2053530f3e`; o teste Chromium confirmou painéis com raio moderno e layout móvel em 390px.
+- Missão 16 implementada tecnicamente nesta fatia; permanecem revisões visuais específicas dos módulos e validação humana de design/produto.

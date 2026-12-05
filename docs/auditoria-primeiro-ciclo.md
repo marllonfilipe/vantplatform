@@ -337,3 +337,10 @@ Missão 12 · filtro de unidade nos indicadores publicado após testes de integr
 - **PR #46 auditado e integrado:** commit `dc5f6f3c62760e80ad482f189b13a4c9e1581a2c`.
 - **Critérios verificados:** controle de tema antes da autenticação, persistência local e cobertura Chromium; os dois workflows passaram.
 - **Pendência:** tokens/componentes e auditoria visual integral da Missão 15 ainda não concluídos.
+
+
+## Auditoria incremental de 05/12/2026 — modernização visual
+
+- **PR #47 auditado e integrado:** commit `26048af40507dffbdb08af149a9ee38d60741ee3`.
+- **Critérios verificados:** hierarquia visual, superfícies, contraste temático, responsividade a 390px, login, filtros e componentes de navegação; CI Fundação SaaS e Inteligência local passaram.
+- **Pendência restante:** revisar visualmente cada módulo específico (CRM, inteligência, caixa de entrada, automações e control center) e concluir a homologação humana do design.
