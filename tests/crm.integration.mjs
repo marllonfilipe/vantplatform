@@ -273,7 +273,7 @@ test('CRM, persistência e navegação',async t=>{
   assert.ok((await call('leads/'+lead.id)).last_contact_at);await call('leads/'+lead.id,'DELETE',undefined,409);
   browser=await chromium.launch({executablePath:process.env.CHROME_BIN??'/usr/bin/google-chrome',args:['--no-sandbox']});const ctx=await browser.newContext();await ctx.addCookies([{name:'vant_session',value:ca.slice(13),url:origin}]);
   const page=await ctx.newPage();await page.goto(origin);
-  const themeToggle=page.getByRole('button',{name:'Alternar tema'});
+  const themeToggle=page.locator('#themeToggle');
   await themeToggle.click();
   assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
   assert.equal(await page.evaluate(()=>localStorage.getItem('vant-theme')),'light');
