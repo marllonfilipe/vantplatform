@@ -3,7 +3,7 @@ const el=id=>document.getElementById(id);
 const savedTheme=localStorage.getItem('vant-theme');
 const preferredTheme=savedTheme==='light'||savedTheme==='dark'?savedTheme:'dark';
 document.documentElement.dataset.theme=preferredTheme;
-function setTheme(theme){const next=theme==='light'?'light':'dark';document.documentElement.dataset.theme=next;localStorage.setItem('vant-theme',next);const toggle=document.getElementById('themeToggle');if(toggle)toggle.textContent=next==='light'?'Tema escuro':'Tema claro';toggle?.setAttribute('aria-label',next==='light'?'Usar tema escuro':'Usar tema claro');}
+function setTheme(theme){const next=theme==='light'?'light':'dark';document.documentElement.dataset.theme=next;localStorage.setItem('vant-theme',next);for(const toggle of [document.getElementById('themeToggle'),document.getElementById('loginThemeToggle')].filter(Boolean)){toggle.textContent=next==='light'?'Tema escuro':'Tema claro';toggle.setAttribute('aria-label',next==='light'?'Usar tema escuro':'Usar tema claro');}}
 const main=el('content'), status=el('status');
 function node(tag,text,cls) { const n=document.createElement(tag); if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n; }
 function button(label,action){const b=node('button',label);b.type='button';b.addEventListener('click',()=>Promise.resolve(action()).catch(error=>{status.textContent=error.message;}));return b;}
@@ -40,6 +40,9 @@ async function boot(){
   await view('Visão geral');
 }
 el('loginForm').onsubmit=async e=>{e.preventDefault();const form=e.target;el('loginError').textContent='Entrando…';try{await api('/auth/login','POST',Object.fromEntries(new FormData(form)));form.elements.password.value='';el('loginError').textContent='';await boot();}catch(error){el('loginError').textContent=error.message;}};
+const toggleTheme=()=>setTheme(document.documentElement.dataset.theme==='light'?'dark':'light');
+el('loginThemeToggle').onclick=toggleTheme;
+el('themeToggle').onclick=toggleTheme;
 el('togglePassword').onclick=()=>{const input=el('password');const visible=input.type==='password';input.type=visible?'text':'password';el('togglePassword').textContent=visible?'Ocultar':'Mostrar';el('togglePassword').setAttribute('aria-label',visible?'Ocultar':'Mostrar');};
 el('menu').onclick=()=>{if(matchMedia('(max-width:760px)').matches)document.body.classList.toggle('mobile-open');else document.body.classList.toggle('nav-off');};
 function ranking(rows,label='Nenhum registro neste período.') {return rows.length?rows.map(r=>pair(r.label,r.count)):[empty(label)];}
@@ -109,7 +112,6 @@ function confirmRevocation(id){
   }),button('Voltar às sessões',showSessions));
 }
 const showProfile=()=>modal(who.name,pair('E-mail',who.email),pair('Empresa',who.tenant_name),pair('Perfil',({owner:'Proprietário',manager:'Gerente',seller:'Vendedor',viewer:'Leitura'})[who.role]),button('Sessões ativas',showSessions),button('Sair ou trocar de empresa',async()=>{await api('/auth/logout','POST');el('dialog').close();showLogin();}));
-el('themeToggle').onclick=()=>setTheme(document.documentElement.dataset.theme==='light'?'dark':'light');
 setTheme(preferredTheme);
 el('profile').onclick=showProfile;
 el('notifications').onclick=async()=>{
