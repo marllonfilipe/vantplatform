@@ -371,3 +371,11 @@ Integrei filtro de unidade ao dashboard. As opções só são entregues a owner/
 - Checks CI: **Validar fundação SaaS — sucesso**; **Validar inteligência local — sucesso**.
 - **Missão 12 ainda parcial:** faltam políticas completas de escrita/retenção, cobertura de todos os fluxos de mutação, documentação operacional, testes de carga e homologação das integrações externas.
 - **Missão 13 ainda parcial:** faltam UI administrativa, convites/alteração de papéis, catálogo de planos/assinaturas, observabilidade operacional e homologação de produção.
+
+
+## Checkpoint de 05/12/2026 — Missão 15 · tema antes do login
+
+- **PR #46 integrado na `main`:** commit `dc5f6f3c62760e80ad482f189b13a4c9e1581a2c`.
+- Entregue: alternância de tema claro/escuro disponível na tela de login, com a mesma persistência `vant-theme` e teste Chromium.
+- CI do commit `e27b7c2d9c30e3f09e338b55f7fb6113ea6a4a6c`: **Validar fundação SaaS — sucesso** e **Validar inteligência local — sucesso**.
+- Missão 15 segue parcial até a auditoria visual completa dos módulos e componentes.
