@@ -274,6 +274,11 @@ test('CRM, persistência e navegação',async t=>{
   browser=await chromium.launch({executablePath:process.env.CHROME_BIN??'/usr/bin/google-chrome',args:['--no-sandbox']});const ctx=await browser.newContext();await ctx.addCookies([{name:'vant_session',value:ca.slice(13),url:origin}]);
   const page=await ctx.newPage();await page.goto(origin);
   assert.equal(await page.locator('.skip-link').getAttribute('href'),'#content');
+  await page.locator('#content .panel').first().waitFor();
+  assert.equal(await page.locator('.panel').first().evaluate(node=>getComputedStyle(node).borderRadius),'18px');
+  await page.setViewportSize({width:390,height:844});
+  assert.equal(await page.locator('#shell').evaluate(node=>getComputedStyle(node).display),'block');
+  await page.setViewportSize({width:1280,height:900});
   const themeToggle=page.locator('#themeToggle');
   await themeToggle.click();
   assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
