@@ -92,16 +92,16 @@ export async function validateFirestore({
   } finally {
     await client.end();
     report.finishedAt = new Date().toISOString();
-    const output = resolve(outputFile);
-    await mkdir(dirname(output), { recursive: true });
-    await writeFile(output, JSON.stringify(report, null, 2));
   }
   report.status = report.errors.length ? 'failed' : 'passed';
+  const output = resolve(outputFile);
+  await mkdir(dirname(output), { recursive: true });
+  await writeFile(output, JSON.stringify(report, null, 2));
   if (report.errors.length) throw new Error('Validação encontrou divergências. Consulte ' + outputFile);
   return report;
 }
 
-if (process.argv[1] && import.meta.url === new URL(process.argv[1], 'file:').href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const report = await validateFirestore();
   console.log(JSON.stringify({ status: report.status }));
 }
