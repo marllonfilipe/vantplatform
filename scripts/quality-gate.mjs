@@ -5,7 +5,8 @@ import { resolve } from 'node:path';
 const suites = [
   ['unit', ['--test', 'tests/unit.test.mjs']],
   ['firebase', ['--test', 'tests/firebase-foundation.test.mjs']],
-  ['security', ['--test', 'tests/storage-security.test.mjs']]
+  ['security', ['--test', 'tests/storage-security.test.mjs']],
+  ['quality', ['--test', 'tests/quality-gates.test.mjs']]
 ];
 
 if (process.env.RUN_INTEGRATION_TESTS === 'true') {
