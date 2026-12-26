@@ -19,7 +19,10 @@
     "validate:firestore": "node scripts/validate-firestore.mjs",
     "audit:cutover": "node scripts/audit-cutover-dependencies.mjs",
     "cutover:firestore": "node scripts/cutover-firestore.mjs",
-    "homologation:check": "node scripts/check-homologation-config.mjs"
+    "homologation:check": "node scripts/check-homologation-config.mjs",
+    "auth:migrate:dry-run": "node scripts/migrate-auth-to-firebase.mjs",
+    "auth:migrate": "AUTH_MIGRATION_DRY_RUN=false node scripts/migrate-auth-to-firebase.mjs",
+    "test:auth": "node --test tests/firebase-auth.test.mjs"
   },
   "dependencies": {
     "firebase-admin": "^13.5.0",
