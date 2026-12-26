@@ -7,7 +7,7 @@ import { createFirebase, isFirebaseEnabled } from '../src/firebase.mjs';
 import { FIRESTORE_COLLECTIONS, assertTenantId } from '../src/persistence.mjs';
 
 const PAGE_SIZE = Math.min(Number(process.env.OUTBOX_BATCH_SIZE || 400), 400);
-const once = process.argv.includes('--once') || process.env.OUTBOX_ONCE === 'true';
+const defaultOnce = process.argv.includes('--once') || process.env.OUTBOX_ONCE === 'true';
 const tables = new Set(FIRESTORE_COLLECTIONS);
 
 function documentId(value) {
@@ -110,7 +110,8 @@ async function processBatch(client, firestore, batch) {
 }
 
 export async function processOutbox({
-  databaseUrl = process.env.OUTBOX_DATABASE_URL || process.env.DATABASE_URL
+  databaseUrl = process.env.OUTBOX_DATABASE_URL || process.env.DATABASE_URL,
+  once = defaultOnce
 } = {}) {
   if (!databaseUrl) throw new Error('Defina OUTBOX_DATABASE_URL ou DATABASE_URL.');
   if (!isFirebaseEnabled()) throw new Error('Habilite o Firebase para processar a outbox.');
