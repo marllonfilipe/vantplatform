@@ -18,7 +18,7 @@ export async function migrateAuth({
   const firebase = createFirebase();
   const auth = createFirebaseAuth(firebase);
   const client = new pg.Client({ connectionString: databaseUrl });
-  const report = { startedAt: new Date().toISOString(), dryRun: dry, users: 0, migrated: 0, collisions: [], failures: [] };
+  const report = { startedAt: new Date().toISOString(), dryRun: dry, users: 0, provisioned: 0, linked: 0, collisions: [], failures: [] };
   await client.connect();
 
   try {
@@ -54,22 +54,18 @@ export async function migrateAuth({
       report.users++;
       const active = members.some(member => member.active);
       try {
+        const existingUid = members.find(member => member.firebase_uid)?.firebase_uid || null;
         const uid = dry
-          ? members.find(member => member.firebase_uid)?.firebase_uid || null
+          ? existingUid
           : await auth.provisionPlaceholder({
             email,
             displayName: members.find(member => member.name)?.name,
-            disabled: !active
+            disabled: existingUid ? !active : true
           });
-        if (!dry && uid) {
-          for (const member of members) {
-            await client.query(
-              'UPDATE vant.members SET firebase_uid=$1, auth_migration_status=$2 WHERE tenant_id=$3 AND id=$4',
-              [uid, 'pending', member.tenant_id, member.id]
-            );
-          }
+        if (uid) {
+          report.provisioned += members.length;
+          if (existingUid) report.linked += members.filter(member => member.firebase_uid).length;
         }
-        if (uid) report.migrated += members.length;
       } catch (error) {
         report.failures.push({ email, reason: error.code || error.message });
       }
@@ -88,7 +84,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const report = await migrateAuth();
   console.log(JSON.stringify({
     users: report.users,
-    migrated: report.migrated,
+    provisioned: report.provisioned,
+    linked: report.linked,
     collisions: report.collisions.length,
     reportFile
   }));
