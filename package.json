@@ -15,6 +15,7 @@
     "test:firebase": "node --test tests/firebase-foundation.test.mjs",
     "test:security": "node --test tests/storage-security.test.mjs",
     "test:quality": "node --test tests/quality-gates.test.mjs",
+    "test:outbox": "node --test tests/firestore-outbox.test.mjs",
     "quality:gate": "node scripts/quality-gate.mjs",
     "validate:firestore": "node scripts/validate-firestore.mjs",
     "audit:cutover": "node scripts/audit-cutover-dependencies.mjs",
