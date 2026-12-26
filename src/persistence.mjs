@@ -16,7 +16,7 @@ export const FIRESTORE_COLLECTIONS = Object.freeze([
   'prospect_briefs', 'prospect_enrichments', 'prospect_conversions',
   'revenue_goals', 'billing_plans', 'plan_assignments',
   'subscription_requests', 'integration_secrets', 'smtp_diagnostics',
-  'agent_controls', 'agent_control_history', 'agent_proposals'
+  'agent_controls', 'agent_control_history', 'agent_proposals', 'migration_runs'
 ]);
 
 function assertSegment(value, label) {
