@@ -179,11 +179,14 @@ export async function runMigration({
     for (const tenant of tenants) {
       const currentTenant = assertTenantId(String(tenant.id));
       const tenantResult = { tenantId: currentTenant, tables: [] };
+      const tenantRow = await client.query(
+        'SELECT * FROM vant."tenants" WHERE id=$1',
+        [currentTenant]
+      );
+      if (!tenantRow.rowCount) throw new Error('Tenant não encontrado: ' + currentTenant);
       if (!dryRun) {
-        await firebase.firestore.collection('tenants').doc(currentTenant).set(
-          { id: currentTenant, tenantId: currentTenant, sourceTable: TENANT_TABLE, updatedAt: new Date() },
-          { merge: true }
-        );
+        const root = documentFor(TENANT_TABLE, tenantRow.rows[0], ['id'], currentTenant).document;
+        await firebase.firestore.collection('tenants').doc(currentTenant).set(root, { merge: false });
       }
       for (const table of TABLES) {
         try {
