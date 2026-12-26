@@ -9,7 +9,7 @@ const startedAt = new Date().toISOString();
 
 function run(label, script, args = [], extraEnv = {}) {
   return new Promise(resolvePromise => {
-    const command = process.platform === 'win32' ? 'node.exe' : process.execPath;
+    const command = process.execPath;
     const child = spawn(command, [script, ...args], {
       env: { ...process.env, ...extraEnv },
       stdio: ['ignore', 'pipe', 'pipe']
@@ -35,8 +35,8 @@ async function step(label, script, args = [], extraEnv = {}) {
 }
 
 try {
-  if (!process.env.ADMIN_DATABASE_URL && !process.env.MIGRATION_DATABASE_URL) {
-    throw new Error('Defina ADMIN_DATABASE_URL ou MIGRATION_DATABASE_URL.');
+  if (!process.env.ADMIN_DATABASE_URL) {
+    throw new Error('Defina ADMIN_DATABASE_URL para aplicar as migrations.');
   }
   await step('configuração de homologação', 'scripts/check-homologation-config.mjs');
   await step('migrations PostgreSQL de transição', 'scripts/migrate.mjs');
