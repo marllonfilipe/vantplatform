@@ -1,6 +1,6 @@
 # Escrita dual PostgreSQL + Firestore
 
-Durante a homologação, o PostgreSQL continua sendo a fonte compatível dos módulos atuais. A migration 075 cria uma outbox transacional e triggers nas tabelas tenant-scoped.
+Durante a homologação, o PostgreSQL continua sendo a fonte compatível dos módulos atuais. A migration 075 cria uma outbox transacional e triggers nas tabelas tenant-scoped; a migration 078 inclui também a tabela de tenants.
 
 Fluxo:
 
@@ -11,6 +11,11 @@ Fluxo:
 5. A outbox marca o evento como publicado; falhas ficam para retry.
 
 Isso evita uma falsa transação distribuída. Se o Firebase estiver indisponível, a gravação PostgreSQL não é perdida e o evento pode ser reprocessado.
+
+Os documentos são organizados assim:
+
+- tenant: `tenants/{tenantId}`;
+- registros de negócio: `tenants/{tenantId}/{collection}/{documentId}`.
 
 Comandos:
 
