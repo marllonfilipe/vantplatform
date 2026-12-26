@@ -22,6 +22,7 @@
     "homologation:check": "node scripts/check-homologation-config.mjs",
     "auth:migrate:dry-run": "node scripts/migrate-auth-to-firebase.mjs",
     "auth:migrate": "node scripts/migrate-auth-to-firebase.mjs --real",
+    "firestore:outbox": "node scripts/process-firestore-outbox.mjs",
     "test:auth": "node --test tests/firebase-auth.test.mjs"
   },
   "dependencies": {
