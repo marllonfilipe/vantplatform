@@ -9,3 +9,4 @@ coverage/
 *.log
 
 .models/
+migration-reports/
