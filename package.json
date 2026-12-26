@@ -21,7 +21,7 @@
     "cutover:firestore": "node scripts/cutover-firestore.mjs",
     "homologation:check": "node scripts/check-homologation-config.mjs",
     "auth:migrate:dry-run": "node scripts/migrate-auth-to-firebase.mjs",
-    "auth:migrate": "AUTH_MIGRATION_DRY_RUN=false node scripts/migrate-auth-to-firebase.mjs",
+    "auth:migrate": "node scripts/migrate-auth-to-firebase.mjs --real",
     "test:auth": "node --test tests/firebase-auth.test.mjs"
   },
   "dependencies": {
