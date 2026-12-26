@@ -4,7 +4,8 @@ const required = [
   'FIREBASE_ENABLED',
   'FIREBASE_PROJECT_ID',
   'FIREBASE_STORAGE_BUCKET',
-  'MIGRATION_DATABASE_URL'
+  'MIGRATION_DATABASE_URL',
+  'ADMIN_DATABASE_URL'
 ];
 
 const missing = required.filter(name => !process.env[name]?.trim());
