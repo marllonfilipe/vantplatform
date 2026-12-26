@@ -1,0 +1,28 @@
+# Escrita dual PostgreSQL + Firestore
+
+Durante a homologação, o PostgreSQL continua sendo a fonte compatível dos módulos atuais. A migration 075 cria uma outbox transacional e triggers nas tabelas tenant-scoped.
+
+Fluxo:
+
+1. A transação existente grava no PostgreSQL.
+2. O trigger registra a operação na outbox na mesma transação.
+3. O worker scripts/process-firestore-outbox.mjs reivindica eventos com SKIP LOCKED.
+4. O worker grava ou exclui o documento correspondente no Firestore.
+5. A outbox marca o evento como publicado; falhas ficam para retry.
+
+Isso evita uma falsa transação distribuída. Se o Firebase estiver indisponível, a gravação PostgreSQL não é perdida e o evento pode ser reprocessado.
+
+Comandos:
+
+    node scripts/process-firestore-outbox.mjs --once
+    node scripts/process-firestore-outbox.mjs
+
+A escrita dual é idempotente por documento e operação. A remoção do PostgreSQL ainda exigirá migrar as leituras dos módulos para a camada Firestore, mas a estratégia evita reescrever novamente os fluxos de escrita.
+
+Monitorar:
+
+- quantidade de eventos pendentes;
+- tentativas e last_error;
+- idade do evento mais antigo;
+- divergências de reconciliação;
+- crescimento da outbox e política de retenção após publicação.
