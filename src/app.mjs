@@ -6,6 +6,7 @@ import { audit, withTenant } from './db.mjs';
 import { digest, dummyHash, isUuid, issueSession, mayManageTeams, parseSession, verifyPassword } from './security.mjs';
 import { ApiError, pagination, readJson, reject, respond, textField } from './http.mjs';
 import { controlCenterRoutes } from './control-center.mjs';
+import { authBackend } from './firebase-auth.mjs';
 
 const ttlSeconds=8*60*60;
 function sessionCookie(value, secure, ttl) {
@@ -23,7 +24,31 @@ async function rateLimit(pool,key,limit) {
     RETURNING hits`,[digest(key)]);
   if (result.rows[0].hits>limit) reject(429,'rate_limit','Tente novamente em alguns minutos.');
 }
-export function createApp({pool,origin,environment='development',featureRoutes,servePage}) {
+async function authenticateMember({db,member,email,password,authAdapter,backend,tenantId}) {
+  if (!member || !member.active) {
+    await verifyPassword(password,dummyHash);
+    return false;
+  }
+  if (backend === 'firebase' || (backend === 'dual' && member.firebase_uid)) {
+    if (!authAdapter) return false;
+    try {
+      const identity=await authAdapter.signInWithPassword(email,password);
+      return identity.uid===member.firebase_uid;
+    } catch (error) {
+      if (backend === 'firebase' || !error.retryable) return false;
+    }
+  }
+  const valid=await verifyPassword(password,member.password_hash??dummyHash);
+  if (!valid) return false;
+  if (backend === 'dual' && authAdapter && !member.firebase_uid) {
+    const uid=await authAdapter.provisionLegacy({email, password, displayName:member.name});
+    await db.query("UPDATE vant.members SET firebase_uid=$1,auth_migrated_at=clock_timestamp(),auth_migration_status='migrated' WHERE tenant_id=$2 AND id=$3",[uid,tenantId,member.id]);
+  }
+  return true;
+}
+export function createApp({pool,origin,environment='development',featureRoutes,servePage,authAdapter}) {
+  const backend=authBackend();
+  if (backend!=='legacy' && !authAdapter) throw new Error('Firebase Auth não configurado para AUTH_BACKEND='+backend+'.');
   if (!['development','test','staging','production'].includes(environment)) throw new Error('APP_ENV inválido.');
   const secure=['production','staging'].includes(environment);
   const parsed=new URL(origin);
@@ -61,8 +86,8 @@ export function createApp({pool,origin,environment='development',featureRoutes,s
         hashing++;
         try {
           const session=await withTenant(pool,tenantId,async db=>{
-            const {rows}=await db.query('SELECT id,password_hash FROM vant.members WHERE email=$1 AND active',[address]);
-            const valid=await verifyPassword(password,rows[0]?.password_hash??dummyHash);
+            const {rows}=await db.query('SELECT id,password_hash,email,name,active,firebase_uid FROM vant.members WHERE email=$1',[address]);
+            const valid=await authenticateMember({db,member:rows[0],email:address,password,authAdapter,backend,tenantId});
             if (!valid || !rows.length) reject(401,'credentials','Credenciais inválidas.');
             const issued=issueSession(tenantId);
             await db.query("INSERT INTO vant.sessions(tenant_id,member_id,token_hash,expires_at) VALUES($1,$2,$3,now()+interval '8 hours')",[tenantId,rows[0].id,issued.tokenHash]);
