@@ -46,7 +46,7 @@ async function authenticateMember({db,member,email,password,authAdapter,backend,
   }
   return true;
 }
-export function createApp({pool,origin,environment='development',featureRoutes,servePage,authAdapter}) {
+export function createApp({pool,origin,environment='development',featureRoutes,servePage,authAdapter,persistence,fileStorage}) {
   const backend=authBackend();
   if (backend!=='legacy' && !authAdapter) throw new Error('Firebase Auth não configurado para AUTH_BACKEND='+backend+'.');
   if (!['development','test','staging','production'].includes(environment)) throw new Error('APP_ENV inválido.');
@@ -134,7 +134,7 @@ export function createApp({pool,origin,environment='development',featureRoutes,s
           return [201,rows[0]];
         }
         if (featureRoutes) {
-          const response=await featureRoutes({db,pool,tenant,member,requestId,url,method:req.method,body});
+          const response=await featureRoutes({db,pool,persistence,fileStorage,tenant,member,requestId,url,method:req.method,body});
           if (response) return response;
         }
         reject(404,'missing','Recurso não encontrado.');
