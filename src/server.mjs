@@ -1,14 +1,25 @@
 import { createPool, checkRuntime } from './db.mjs';
+import { createFirebase, checkFirebaseRuntime } from './firebase.mjs';
+import { createPersistence } from './persistence.mjs';
 import { createApp } from './app.mjs';
 import { featureRoutes } from './routes.mjs';
 import { servePage } from './pages.mjs';
-const pool=createPool(process.env.DATABASE_URL);
+
+const pool = createPool(process.env.DATABASE_URL);
+const firebase = createFirebase({ environment: process.env.APP_ENV });
+const persistence = createPersistence({ pool, firestore: firebase?.firestore });
 await checkRuntime(pool);
-const server=createApp({pool,origin:process.env.APP_ORIGIN,environment:process.env.APP_ENV,featureRoutes,servePage});
-server.listen(Number(process.env.PORT??3000),process.env.BIND_HOST??'127.0.0.1');
+await checkFirebaseRuntime(firebase);
+
+const server = createApp({
+  pool, persistence, origin: process.env.APP_ORIGIN,
+  environment: process.env.APP_ENV, featureRoutes, servePage
+});
+server.listen(Number(process.env.PORT ?? 3000), process.env.BIND_HOST ?? '127.0.0.1');
+
 function shutdown() {
-  server.close(async()=>{ await pool.end(); });
+  server.close(async () => { await pool.end(); });
   server.closeIdleConnections();
 }
-process.once('SIGTERM',shutdown);
-process.once('SIGINT',shutdown);
+process.once('SIGTERM', shutdown);
+process.once('SIGINT', shutdown);
