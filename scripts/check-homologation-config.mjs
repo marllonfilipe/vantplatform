@@ -8,6 +8,9 @@ const required = [
 ];
 
 const missing = required.filter(name => !process.env[name]?.trim());
+if ((process.env.AUTH_BACKEND === 'dual' || process.env.AUTH_BACKEND === 'firebase') && !process.env.FIREBASE_WEB_API_KEY?.trim()) missing.push('FIREBASE_WEB_API_KEY');
+if (!process.env.OUTBOX_DATABASE_URL?.trim() && !process.env.DATABASE_URL?.trim()) missing.push('OUTBOX_DATABASE_URL ou DATABASE_URL');
+
 const credentialConfigured = Boolean(
   process.env.FIREBASE_SERVICE_ACCOUNT_JSON?.trim()
   || process.env.GOOGLE_APPLICATION_CREDENTIALS?.trim()
