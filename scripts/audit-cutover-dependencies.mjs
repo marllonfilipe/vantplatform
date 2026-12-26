@@ -1,5 +1,6 @@
 import { readdir, readFile, writeFile, mkdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const roots = ['src', 'scripts', 'package.json', 'compose.yaml'];
 const patterns = [
@@ -42,6 +43,6 @@ export async function auditCutoverDependencies({ outputFile = process.env.CUTOVE
   return result;
 }
 
-if (process.argv[1] && import.meta.url === new URL(process.argv[1], 'file:').href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   await auditCutoverDependencies();
 }
