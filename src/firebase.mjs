@@ -1,6 +1,7 @@
 import { getApps, initializeApp, cert } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
+import { getAuth } from 'firebase-admin/auth';
 
 function readServiceAccount() {
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON?.trim();
@@ -42,7 +43,8 @@ export function createFirebase({ environment = process.env.APP_ENV, env = proces
 
   const bucketName = env.FIREBASE_STORAGE_BUCKET?.trim();
   const storage = bucketName ? getStorage(app).bucket(bucketName) : null;
-  return { app, firestore, storage, projectId, environment };
+  const auth = getAuth(app);
+  return { app, firestore, storage, auth, projectId, environment };
 }
 
 export async function checkFirebaseRuntime(firebase) {
