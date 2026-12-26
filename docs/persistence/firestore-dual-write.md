@@ -19,6 +19,8 @@ Comandos:
 
 O worker principal também chama o processamento pontual da outbox a cada poucos segundos quando Firebase está habilitado. O processo separado é recomendado para ambientes com alta carga ou quando o worker principal não estiver ativo.
 
+Todos os módulos de negócio continuam usando seus contratos SQL atuais, mas as gravações tenant-scoped já são capturadas pelos triggers da outbox, sem exigir alterações imediatas em cada endpoint. Além disso, featureRoutes recebe persistence.firestore e fileStorage no contexto, permitindo que cada módulo migre leituras ou gravações explícitas sem alterar o contrato HTTP.
+
 A escrita dual é idempotente por documento e operação. A remoção do PostgreSQL ainda exigirá migrar as leituras dos módulos para a camada Firestore, mas a estratégia evita reescrever novamente os fluxos de escrita.
 
 Monitorar:
