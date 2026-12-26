@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHmac } from 'node:crypto';
 import { privateStoragePath } from '../src/firebase-storage.mjs';
 import { assertTenantAccess, canWriteTenant, verifySignedPayload } from '../src/security-policy.mjs';
 
@@ -22,7 +23,6 @@ test('bloqueia autorização cruzada e limita escrita por papel', () => {
 test('aceita apenas assinatura HMAC recente', () => {
   const payload = '{"event":"test"}';
   const timestamp = Date.now();
-  const { createHmac } = await import('node:crypto');
   const signature = createHmac('sha256', 'secret').update(timestamp + '.' + payload).digest('hex');
   assert.equal(verifySignedPayload({ payload, signature, secret: 'secret', timestamp }), true);
   assert.equal(verifySignedPayload({ payload, signature, secret: 'secret', timestamp: timestamp - 3600000 }), false);
