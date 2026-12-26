@@ -18,7 +18,8 @@
     "quality:gate": "node scripts/quality-gate.mjs",
     "validate:firestore": "node scripts/validate-firestore.mjs",
     "audit:cutover": "node scripts/audit-cutover-dependencies.mjs",
-    "cutover:firestore": "node scripts/cutover-firestore.mjs"
+    "cutover:firestore": "node scripts/cutover-firestore.mjs",
+    "homologation:check": "node scripts/check-homologation-config.mjs"
   },
   "dependencies": {
     "firebase-admin": "^13.5.0",
