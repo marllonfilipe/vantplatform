@@ -28,6 +28,12 @@ function documentFrom(row) {
   };
 }
 
+function documentRef(firestore, row) {
+  if (row.table_name === 'tenants') return firestore.collection('tenants').doc(row.tenant_id);
+  return firestore.collection('tenants').doc(row.tenant_id)
+    .collection(row.table_name).doc(documentId(row.record_key));
+}
+
 async function claim(client) {
   const token = randomUUID();
   await client.query('BEGIN');
@@ -78,7 +84,8 @@ async function processBatch(client, firestore, batch) {
   for (const row of batch.rows) {
     try {
       assertTenantId(row.tenant_id);
-      if (!tables.has(row.table_name) || row.table_name === 'migration_runs') {
+      const allowed = row.table_name === 'tenants' || tables.has(row.table_name);
+      if (!allowed || row.table_name === 'migration_runs') {
         throw new Error('Collection não permitida: ' + row.table_name);
       }
       documentId(row.record_key);
@@ -95,8 +102,7 @@ async function processBatch(client, firestore, batch) {
   const firestoreBatch = firestore.batch();
   const published = [];
   for (const row of valid) {
-    const ref = firestore.collection('tenants').doc(row.tenant_id)
-      .collection(row.table_name).doc(documentId(row.record_key));
+    const ref = documentRef(firestore, row);
     if (row.operation === 'D') firestoreBatch.delete(ref);
     else firestoreBatch.set(ref, documentFrom(row), { merge: false });
     published.push(row.id);
