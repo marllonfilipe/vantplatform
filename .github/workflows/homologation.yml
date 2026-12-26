@@ -38,11 +38,5 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm install
-      - run: npm run homologation:check
-      - run: npm run quality:gate
-      - run: npm run migrate:firestore
-      - name: Validate Firestore against PostgreSQL
-        if: ${{ inputs.dry_run == false }}
-        run: npm run validate:firestore
-      - run: npm run audit:cutover
-      - run: npm run cutover:firestore
+      - name: Executar migração ordenada
+        run: npm run homologation:complete
