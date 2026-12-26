@@ -2,13 +2,37 @@ rules_version = '2';
 
 service firebase.storage {
   match /b/{bucket}/o {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function sameTenant(tenantId) {
+      return signedIn() && request.auth.token.tenantId == tenantId;
+    }
+
+    function canWrite() {
+      return request.auth.token.role in ['owner', 'manager'];
+    }
+
     match /{allPaths=**} {
       allow read, write: if false;
     }
 
     match /tenants/{tenantId}/{allPaths=**} {
-      allow read, write: if request.auth != null
-        && request.auth.token.tenantId == tenantId;
+      allow read: if sameTenant(tenantId)
+        && resource.metadata.tenantId == tenantId;
+      allow create: if sameTenant(tenantId)
+        && canWrite()
+        && request.resource.size <= 10485760
+        && request.resource.metadata.tenantId == tenantId;
+      allow update: if sameTenant(tenantId)
+        && canWrite()
+        && request.resource.size <= 10485760
+        && resource.metadata.tenantId == tenantId
+        && request.resource.metadata.tenantId == tenantId;
+      allow delete: if sameTenant(tenantId)
+        && canWrite()
+        && resource.metadata.tenantId == tenantId;
     }
   }
 }
