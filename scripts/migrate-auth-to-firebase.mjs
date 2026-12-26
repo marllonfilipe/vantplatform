@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { createFirebase, isFirebaseEnabled } from '../src/firebase.mjs';
 import { createFirebaseAuth, normalizeEmail } from '../src/firebase-auth.mjs';
 
-const dryRun = process.env.AUTH_MIGRATION_DRY_RUN !== 'false';
+const dryRun = !process.argv.includes('--real') && process.env.AUTH_MIGRATION_DRY_RUN !== 'false';
 const collisionPolicy = process.env.AUTH_COLLISION_POLICY || '';
 const reportFile = resolve(process.env.AUTH_MIGRATION_REPORT_FILE || './migration-reports/firebase-auth-report.json');
 
