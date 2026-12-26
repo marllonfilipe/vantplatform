@@ -25,7 +25,7 @@ const TABLES = [
 function documentId(values) {
   const raw = values.length === 1 ? String(values[0]) : values.map(String).join('--');
   if (/^[A-Za-z0-9_-]{1,120}$/.test(raw)) return raw;
-  return 'key-' + createHash('sha256').update(JSON.stringify(values)).digest('hex');
+  return 'key-' + createHash('sha256').update(raw).digest('hex');
 }
 
 async function primaryKey(client, table) {
