@@ -17,6 +17,8 @@ Comandos:
     node scripts/process-firestore-outbox.mjs --once
     node scripts/process-firestore-outbox.mjs
 
+O worker principal também chama o processamento pontual da outbox a cada poucos segundos quando Firebase está habilitado. O processo separado é recomendado para ambientes com alta carga ou quando o worker principal não estiver ativo.
+
 A escrita dual é idempotente por documento e operação. A remoção do PostgreSQL ainda exigirá migrar as leituras dos módulos para a camada Firestore, mas a estratégia evita reescrever novamente os fluxos de escrita.
 
 Monitorar:
