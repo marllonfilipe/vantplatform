@@ -1,6 +1,8 @@
 import pg from 'pg';
 import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { createFirebase, isFirebaseEnabled } from '../src/firebase.mjs';
 import { assertTenantId, FIRESTORE_COLLECTIONS } from '../src/persistence.mjs';
 
@@ -149,7 +151,7 @@ async function migrateTable({ client, firestore, tenantId, runId, table, dryRun 
   }
 
   const status = { table, expected, written, status: expected === written ? 'complete' : 'divergent' };
-  await writeRun(firestore, tenantId, runId, { tables: { [table]: status } });
+  if (!dryRun) await writeRun(firestore, tenantId, runId, { tables: { [table]: status } });
   return status;
 }
 
@@ -200,14 +202,15 @@ export async function runMigration({
   } finally {
     await client.end();
     report.finishedAt = new Date().toISOString();
-    await mkdir(new URL('.', new URL(reportFile, import.meta.url)), { recursive: true }).catch(() => {});
-    await writeFile(reportFile, JSON.stringify(report, null, 2));
+    const reportPath = resolve(reportFile);
+    await mkdir(dirname(reportPath), { recursive: true });
+    await writeFile(reportPath, JSON.stringify(report, null, 2));
   }
   if (report.errors.length) throw new Error('Migração concluída com divergências. Consulte ' + reportFile);
   return report;
 }
 
-if (import.meta.url === new URL(process.argv[1], 'file:').href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const report = await runMigration();
   console.log(JSON.stringify({ runId: report.runId, reportFile: process.env.MIGRATION_REPORT_FILE || './migration-reports/firestore-migration-report.json' }));
 }
