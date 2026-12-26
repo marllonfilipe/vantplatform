@@ -17,6 +17,7 @@ function readServiceAccount() {
 }
 
 export function isFirebaseEnabled(env = process.env) {
+  if (env.FIREBASE_ENABLED === 'false') return false;
   return env.FIREBASE_ENABLED === 'true'
     || Boolean(env.FIREBASE_PROJECT_ID || env.FIRESTORE_EMULATOR_HOST
       || env.FIREBASE_SERVICE_ACCOUNT_JSON);
