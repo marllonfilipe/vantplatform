@@ -1,6 +1,8 @@
 import pg from 'pg';
 import { createHash, randomUUID } from 'node:crypto';
 import { setTimeout as wait } from 'node:timers/promises';
+import { pathToFileURL } from 'node:url';
+import { resolve } from 'node:path';
 import { createFirebase, isFirebaseEnabled } from '../src/firebase.mjs';
 import { FIRESTORE_COLLECTIONS, assertTenantId } from '../src/persistence.mjs';
 
@@ -127,6 +129,6 @@ export async function processOutbox({
   }
 }
 
-if (process.argv[1] && import.meta.url === new URL(process.argv[1], 'file:').href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   await processOutbox();
 }
